@@ -12,9 +12,20 @@ admin.site.site_header = "TANPA administration"
 admin.site.site_title = "TANPA admin"
 admin.site.index_title = "Manage the TANPA website"
 
+
+class LoginView(auth_views.LoginView):
+    """Django's LoginView puts its own `site` in the context, hiding TANPA's site settings."""
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx.pop("site", None)
+        ctx.pop("site_name", None)
+        return ctx
+
+
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("accounts/login/", auth_views.LoginView.as_view(authentication_form=EmailLoginForm), name="login"),
+    path("accounts/login/", LoginView.as_view(authentication_form=EmailLoginForm), name="login"),
     path("accounts/", include("django.contrib.auth.urls")),
     path("manage/", include("dashboard.urls")),
     path("events/", include("events.urls")),

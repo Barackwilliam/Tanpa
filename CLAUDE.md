@@ -113,13 +113,15 @@ Imekamilika:
 - Cadres 3 (Nurse, Clinical Officer, Assistant Medical Officer), ada 2026 (kiingilio 20,000, ada ya mwaka 50,000), email na P.O. Box ya TANPA: zinaingizwa kwa data migration
 - Kitufe cha kuona/kuficha password kwenye fomu zote za password (site.js)
 - Mtiririko wa malipo: kiingilio 20,000 → Active + namba; ada ya mwaka 50,000 (kikumbusho kwenye portal); kitambulisho 25,000 (mara moja) → ID card
-- Tests 31 zinapita
+- Portal ina tabs (Overview, ID card, Payments, Profile, Login & security); `/portal/security/` = kubadili password (meter + match), password haionyeshwi kamwe (imesimbwa)
+- Premium (awamu 1): page header mpya (logo watermark, ph-bar), Conferences yenye featured + countdown, empty states za "monitor"
+- Tests 33 zinapita
 
 Inaendelea:
+- Premium redesign: awamu 1 inasubiri mteja aidhinishe kabla ya kurasa zingine (Home, About, Membership, Gallery, Contact, Verify, Join, portal)
 - Kujaza kupitia admin: viongozi (majina/picha), simu, namba ya Lipa/bank
 
 ## 🐛 Bugs zinazojulikana
-- Hakuna kinachojulikana kwa sasa.
 - AzamPay haijajaribiwa dhidi ya akaunti halisi (inahitaji sandbox kwanza).
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)

@@ -237,3 +237,42 @@
     wrap.appendChild(btn);
   });
 })();
+
+/* ---------- password strength + match (Login & security) ---------- */
+(function () {
+  var form = document.querySelector("[data-pw-form]");
+  if (!form) return;
+  var p1 = form.querySelector("[name=new_password1]"), p2 = form.querySelector("[name=new_password2]");
+  var meter = form.querySelector("[data-pw-meter]"), rules = form.querySelectorAll("[data-pw-rules] li");
+  var match = form.querySelector("[data-pw-match]");
+  function check() {
+    var v = p1.value, ok = {
+      len: v.length >= 8,
+      mix: /[a-z]/i.test(v) && /\d/.test(v),
+      num: v.length > 0 && !/^\d+$/.test(v)
+    };
+    rules.forEach(function (li) { li.classList.toggle("ok", ok[li.dataset.rule]); });
+    var score = (ok.len ? 1 : 0) + (ok.mix ? 1 : 0) + (ok.num ? 1 : 0) + (v.length >= 12 && /[^a-z0-9]/i.test(v) ? 1 : 0);
+    meter.dataset.score = v ? score : 0;
+    if (!p2.value) { match.textContent = ""; match.className = "pw-match"; return; }
+    var same = p1.value === p2.value;
+    match.textContent = same ? "Passwords match" : "Passwords don't match yet";
+    match.className = "pw-match " + (same ? "ok" : "no");
+  }
+  p1.addEventListener("input", check); p2.addEventListener("input", check);
+})();
+
+/* ---------- live countdown (featured conference) ---------- */
+(function () {
+  document.querySelectorAll("[data-countdown]").forEach(function (el) {
+    var target = new Date(el.dataset.countdown).getTime();
+    var cells = el.querySelectorAll("[data-u]");
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    function tick() {
+      var s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+      var v = { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
+      cells.forEach(function (c) { var n = v[c.dataset.u]; c.textContent = c.dataset.u === "d" ? n : pad(n); });
+    }
+    tick(); setInterval(tick, 1000);
+  });
+})();

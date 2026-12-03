@@ -8,6 +8,7 @@ urlpatterns = [
     path("join/", views.register, name="register"),
     path("portal/", views.dashboard, name="dashboard"),
     path("portal/profile/", views.profile, name="profile"),
+    path("portal/security/", views.security, name="security"),
     path("portal/payments/", views.payments, name="payments"),
     path("portal/pay/<str:purpose>/", views.start_payment, name="pay"),
     path("portal/card/", views.card, name="card"),

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Login & security · TANPA{% endblock %}
+{% block content %}
+{% include "core/page_head.html" with title="Login & security" subtitle="How you sign in, and your password." crumb="Portal" %}
+{% include "members/_tabs.html" %}
+<section class="section sec-page">
+  <div class="wrap sec-grid">
+    <aside class="sec-side" data-reveal>
+      <div class="sec-card">
+        <span class="kicker">Sign-in details</span>
+        <p class="muted small" style="margin:0 0 18px">You can log in with either of these.</p>
+        <dl class="sec-dl">
+          <div><dt>Email</dt><dd>{{ request.user.email|default:"—" }}</dd></div>
+          <div><dt>Membership number</dt><dd class="mono">{{ member.membership_number|default:"Issued after the entry fee" }}</dd></div>
+          {% if request.user.last_login %}<div><dt>Last login</dt><dd>{{ request.user.last_login|date:"j M Y, H:i" }}</dd></div>{% endif %}
+        </dl>
+      </div>
+      <div class="sec-card sec-note">
+        <span class="sec-ic">{% include "partials/icon.html" with name="shield" size=22 %}</span>
+        <div>
+          <b>Your password is private</b>
+          <p>It is stored encrypted, so nobody can read it, not even TANPA staff. Use the eye button to check what you type. Forgot it? Set a new one by email.</p>
+          <a class="small" href="{% url 'password_reset' %}"><b>Reset by email →</b></a>
+        </div>
+      </div>
+    </aside>
+    <div class="sec-card sec-main" data-reveal style="--d:.08s">
+      <span class="kicker">Password</span>
+      <h2>Change your password</h2>
+      <form method="post" novalidate data-pw-form>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="non-field">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div style="display:grid;gap:18px">
+          {% include "partials/field.html" with field=form.old_password %}
+          <div class="field{% if form.new_password1.errors %} has-error{% endif %}">
+            <label for="{{ form.new_password1.id_for_label }}">New password <span class="req">*</span></label>
+            {{ form.new_password1 }}
+            <div class="pw-meter" data-pw-meter aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <ul class="pw-rules" data-pw-rules>
+              <li data-rule="len">At least 8 characters</li>
+              <li data-rule="mix">Letters and numbers</li>
+              <li data-rule="num">Not only numbers</li>
+            </ul>
+            {% if form.new_password1.errors %}<div class="errors">{{ form.new_password1.errors|join:" " }}</div>{% endif %}
+          </div>
+          <div class="field{% if form.new_password2.errors %} has-error{% endif %}">
+            <label for="{{ form.new_password2.id_for_label }}">Confirm new password <span class="req">*</span></label>
+            {{ form.new_password2 }}
+            <div class="pw-match" data-pw-match></div>
+            {% if form.new_password2.errors %}<div class="errors">{{ form.new_password2.errors|join:" " }}</div>{% endif %}
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" style="margin-top:26px">{% include "partials/icon.html" with name="lock" size=18 %} Save new password</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

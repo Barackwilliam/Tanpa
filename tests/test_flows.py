@@ -375,3 +375,24 @@ class AboutProfileTests(TestCase):
     def test_fifth_conference_is_upcoming(self):
         e = Event.objects.get(slug="5th-international-anaesthesia-scientific-conference-agm")
         self.assertEqual((e.start_date, e.city), (date(2027, 5, 5), "Dar es Salaam"))
+
+
+class SecurityPageTests(TestCase):
+    def test_member_changes_password_and_stays_logged_in(self):
+        m = make_member("sec@example.com")
+        self.client.login(username="sec@example.com", password="S3cure-pass-99")
+        r = self.client.get(reverse("members:security"))
+        self.assertContains(r, "Change your password")
+        self.assertContains(r, "sec@example.com")
+        self.assertNotContains(r, "S3cure-pass-99")
+        r = self.client.post(reverse("members:security"), {
+            "old_password": "S3cure-pass-99", "new_password1": "Nyingine-2027x", "new_password2": "Nyingine-2027x",
+        })
+        self.assertRedirects(r, reverse("members:security"))
+        m.user.refresh_from_db()
+        self.assertTrue(m.user.check_password("Nyingine-2027x"))
+        self.assertEqual(self.client.get(reverse("members:dashboard")).status_code, 200)
+
+    def test_login_page_shows_tanpa_brand(self):
+        r = self.client.get(reverse("login"))
+        self.assertNotContains(r, "testserver</small>")

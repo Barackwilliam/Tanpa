@@ -4,14 +4,47 @@
 {% include "core/page_head.html" with title="Conferences & meetings" subtitle="Register online for the scientific conference, AGM and trainings, then walk in with your QR badge." crumb="Conferences" %}
 <section class="section">
   <div class="wrap">
+    {% with feat=upcoming.0 %}
+    {% if feat %}
+    <div class="head" data-reveal><span class="kicker">Next conference</span><h2>Save the date</h2></div>
+    <article class="ev-feature" data-reveal>
+      <div class="evf-main">
+        <span class="evf-kind">{{ feat.get_kind_display }}</span>
+        <h3>{{ feat.title }}</h3>
+        {% if feat.theme %}<p class="evf-theme">“{{ feat.theme }}”</p>{% endif %}
+        <dl class="evf-facts">
+          <div><dt>Dates</dt><dd>{{ feat.start_date|date:"j" }}–{{ feat.end_date|date:"j F Y" }}</dd></div>
+          <div><dt>Venue</dt><dd>{{ feat.venue }}, {{ feat.city }}</dd></div>
+          <div><dt>Registration</dt><dd>{% if feat.can_register %}<span class="evf-open">Open now</span>{% else %}Opens soon{% endif %}</dd></div>
+          {% if feat.fees_announced %}<div><dt>Members</dt><dd>{% if feat.member_fee %}TZS {{ feat.member_fee|intcomma }}{% else %}Free{% endif %}</dd></div>{% endif %}
+        </dl>
+        <div class="evf-cta">
+          <a class="btn {% if feat.can_register %}btn-yellow{% else %}btn-ghost{% endif %}" href="{% if feat.can_register %}{% url 'events:register' feat.slug %}{% else %}{{ feat.get_absolute_url }}{% endif %}">{% if feat.can_register %}Register now{% else %}View details{% endif %} {% include "partials/icon.html" with name="arrow" size=18 %}</a>
+        </div>
+      </div>
+      <div class="evf-side">
+        <span class="evf-label">Starts in</span>
+        <div class="evf-count" data-countdown="{{ feat.start_date|date:'Y-m-d' }}T08:00:00+03:00">
+          <div><b data-u="d">–</b><small>Days</small></div>
+          <div><b data-u="h">–</b><small>Hours</small></div>
+          <div><b data-u="m">–</b><small>Min</small></div>
+          <div><b data-u="s">–</b><small>Sec</small></div>
+        </div>
+        <svg class="evf-ecg" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 H120 l8 -4 6 4 H160 l6 8 8 -36 9 48 7 -24 5 4 H230 q10 -12 20 0 H400"/></svg>
+        <div class="evf-date"><b>{{ feat.start_date|date:"j" }}</b><span>{{ feat.start_date|date:"F Y" }}<br>{{ feat.city }}</span></div>
+      </div>
+    </article>
+    {% if upcoming|length > 1 %}
+    <div class="ev-list" style="margin-top:28px">{% for e in upcoming|slice:"1:" %}{% include "events/_row.html" %}{% endfor %}</div>
+    {% endif %}
+    {% else %}
     <div class="head" data-reveal><span class="kicker">Upcoming</span><h2>Save the date</h2></div>
-    <div class="ev-list">
-      {% for e in upcoming %}{% include "events/_row.html" %}
-      {% empty %}<div class="coming" data-reveal>{% include "partials/icon.html" with name="calendar" %}<b style="color:var(--ink)">No upcoming events announced yet</b><p class="muted" style="margin:.4rem 0 0">New conferences and meetings will appear here.</p></div>{% endfor %}
-    </div>
+    <div class="coming" data-reveal>{% include "partials/icon.html" with name="calendar" %}<b>No upcoming events announced yet</b><p>New conferences and meetings will appear here.</p></div>
+    {% endif %}
+    {% endwith %}
     {% if past %}
-    <div class="head" style="margin-top:90px" data-reveal><span class="kicker">Archive</span><h2>Past events</h2></div>
-    <div class="ev-list">{% for e in past %}{% include "events/_row.html" %}{% endfor %}</div>
+    <div class="head" style="margin-top:100px" data-reveal><span class="kicker">Archive</span><h2>Past events</h2></div>
+    <div class="ev-list ev-past">{% for e in past %}{% include "events/_row.html" %}{% endfor %}</div>
     {% endif %}
   </div>
 </section>

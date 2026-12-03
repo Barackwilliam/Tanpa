@@ -16,6 +16,7 @@
     </div>
   </div>
 </section>
+{% include "members/_tabs.html" %}
 
 <section class="portal-body">
   <div class="wrap">
@@ -109,7 +110,7 @@
             <div><span class="muted">Region ·</span> {{ member.region }}</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
-            <a class="btn btn-outline btn-sm" href="{% url 'password_change' %}">Change password</a>
+            <a class="btn btn-outline btn-sm" href="{% url 'members:security' %}">Login &amp; security</a>
             <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-danger btn-sm">Log out</button></form>
           </div>
         </div>

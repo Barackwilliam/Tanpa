@@ -1,5 +1,6 @@
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, update_session_auth_hash
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -95,6 +96,19 @@ def profile(request):
         messages.success(request, "Your profile has been updated.")
         return redirect("members:dashboard")
     return render(request, "members/profile.html", {"form": form, "member": member})
+
+
+@member_required
+def security(request):
+    """Login & security: sign-in details and password change (passwords are hashed, never shown)."""
+    form = PasswordChangeForm(request.user, request.POST or None)
+    for name, ac in (("old_password", "current-password"), ("new_password1", "new-password"), ("new_password2", "new-password")):
+        form.fields[name].widget.attrs["autocomplete"] = ac
+    if request.method == "POST" and form.is_valid():
+        update_session_auth_hash(request, form.save())
+        messages.success(request, "Your password has been changed.")
+        return redirect("members:security")
+    return render(request, "members/security.html", {"form": form, "member": request.user.member})
 
 
 @member_required

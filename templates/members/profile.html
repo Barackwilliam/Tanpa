@@ -2,6 +2,7 @@
 {% block title %}My profile · TANPA{% endblock %}
 {% block content %}
 {% include "core/page_head.html" with title="My profile" subtitle="Keep your details current. Your name and photo appear on your ID card." crumb="Portal" %}
+{% include "members/_tabs.html" %}
 <section class="section" style="background:var(--mist);padding-top:70px">
   <form class="card wizard" method="post" enctype="multipart/form-data" novalidate style="padding:40px">{% csrf_token %}
     {% include "partials/form.html" %}
