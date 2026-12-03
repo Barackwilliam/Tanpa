@@ -88,7 +88,7 @@ Majina tu. Orodha kamili na maelezo: `.env.example` na `render.yaml`.
 - Namba ya uanachama `TANPA/YYYY/NNNN`, inatolewa mara moja kiingilio kikithibitishwa.
 - ID card: mbele Design 1 "Classic Official", nyuma Design 2 "Vital Signs" yenye QR halisi; kadi hiyo hiyo inaonyeshwa kwenye website (inageuka).
 - Kadi haionyeshi email, simu, NIDA wala tarehe ya kuzaliwa, kwa usalama wa taarifa binafsi.
-- Design: mandhari ya "vital signs" (ECG) kwa rangi za logo; kila sehemu ya kijani giza ina rangi moja (hakuna gradient/glow); gridi ya nyuma imefifishwa; logo watermarks zinabaki.
+- Design: mandhari ya "vital signs" kwa rangi za logo; ECG inatumika tu pale yenye maana (Home hero, Verify, ID card, 404, admin), sio kila sehemu; kila sehemu ya kijani giza ina rangi moja (hakuna gradient/glow); gridi ya nyuma imefifishwa; logo watermarks zinabaki.
 - Maneno: taarifa fupi zenye maana, si "story"; mteja huidhinisha maneno kabla hayajaandikwa.
 - Django 5.2 + Python 3.13 kwa sababu django-unfold 0.111 inazihitaji.
 
@@ -114,7 +114,7 @@ Imekamilika:
 - Kitufe cha kuona/kuficha password kwenye fomu zote za password (site.js)
 - Mtiririko wa malipo: kiingilio 20,000 → Active + namba; ada ya mwaka 50,000 (kikumbusho kwenye portal); kitambulisho 25,000 (mara moja) → ID card
 - Portal ina tabs (Overview, ID card, Payments, Profile, Login & security); `/portal/security/` = kubadili password (meter + match), password haionyeshwi kamwe (imesimbwa)
-- Premium: page header mpya (logo watermark, ph-bar), Conferences featured + countdown, empty states za "monitor", fomu nyeupe, Join yenye rail ya muhtasari, ada kama "njia ya malipo" 01→02→03 (`core/_fees.html`, Home + Membership), status timeline, gallery hover, portal tiles
+- Premium: page header mpya (logo watermark, ph-bar), Conferences featured + countdown, empty states (dot pattern), Add to calendar kwenye mkutano, fomu nyeupe, Join yenye rail ya muhtasari, ada kama "njia ya malipo" 01→02→03 (`core/_fees.html`, Home + Membership), status timeline, gallery hover, portal tiles
 - Tests 33 zinapita
 
 Inaendelea:

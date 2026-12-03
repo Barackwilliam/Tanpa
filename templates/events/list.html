@@ -30,7 +30,7 @@
           <div><b data-u="m">–</b><small>Min</small></div>
           <div><b data-u="s">–</b><small>Sec</small></div>
         </div>
-        <svg class="evf-ecg" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 H120 l8 -4 6 4 H160 l6 8 8 -36 9 48 7 -24 5 4 H230 q10 -12 20 0 H400"/></svg>
+        <a class="evf-cal" href="{{ feat.calendar_url }}" target="_blank" rel="noopener">{% include "partials/icon.html" with name="calendar" size=18 %} Add to my calendar</a>
         <div class="evf-date"><b>{{ feat.start_date|date:"j" }}</b><span>{{ feat.start_date|date:"F Y" }}<br>{{ feat.city }}</span></div>
       </div>
     </article>

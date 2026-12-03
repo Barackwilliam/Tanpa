@@ -1369,3 +1369,21 @@ h1,h2,h3{overflow-wrap:break-word}
   .fp::before{content:"";position:absolute;left:50%;top:-48px;width:14px;height:14px;border-radius:50%;background:var(--mist);border:3px solid var(--g-500);transform:translateX(-50%);z-index:1}
   .fp.hot::before{border-color:var(--y);background:var(--g-900)}
 }
+
+/* ---------- ECG only where it means something (home hero, verify, ID card, 404) ---------- */
+.j-trace{stroke-dasharray:1200;stroke-dashoffset:1200;filter:none}
+.coming::after{display:none}
+.coming,.ev-list .coming{padding:56px 24px 60px!important;background-image:radial-gradient(rgba(3,42,19,.08) 1px,transparent 1px);background-size:18px 18px}
+.coming[style*="text-align:left"]{padding:34px!important}
+/* fees: a calm stepper rail instead of a trace */
+.fp-rail{display:none}
+@media(min-width:901px){
+  .fp-rail{display:block;position:absolute;top:22px;left:calc(100% / 6);right:calc(100% / 6);height:2px;background:var(--g-100);border-radius:2px;overflow:hidden}
+  .fp-rail i{position:absolute;inset:0;background:var(--g-500);transform:scaleX(0);transform-origin:left;transition:transform 1.6s var(--ease) .2s}
+  .fpath.revealed .fp-rail i,.no-js .fp-rail i{transform:none}
+  .fp::before{top:-49px}
+}
+/* featured conference: add-to-calendar instead of a trace */
+.evf-cal{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.14);color:#e7f3ea;font-weight:600;font-size:.94rem;transition:background .25s,border-color .25s}
+.evf-cal:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.3);color:#fff}
+.evf-cal svg{color:var(--y)}

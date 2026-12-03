@@ -81,6 +81,18 @@ class Event(models.Model):
         return not self.is_full
 
     @property
+    def calendar_url(self):
+        """Google Calendar 'add event' link (all-day, end date exclusive)."""
+        from datetime import timedelta
+        from urllib.parse import urlencode
+
+        dates = f"{self.start_date:%Y%m%d}/{self.end_date + timedelta(days=1):%Y%m%d}"
+        return "https://calendar.google.com/calendar/render?" + urlencode({
+            "action": "TEMPLATE", "text": self.title, "dates": dates,
+            "location": f"{self.venue}, {self.city}", "details": self.summary or self.theme,
+        })
+
+    @property
     def fees_announced(self):
         return self.member_fee is not None
 
