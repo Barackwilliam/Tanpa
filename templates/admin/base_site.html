@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% load i18n tp_admin %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block nav-sidebar %}
+    {{ block.super }}
+    {% if has_permission and not is_popup %}
+    {% with u=request.resolver_match.url_name %}{% tp_awaiting as waiting %}
+    <nav class="tp-dock" aria-label="Quick navigation">
+        <a href="{% url 'admin:index' %}" class="{% if u == 'index' %}on{% endif %}"><span class="ms">space_dashboard</span><small>Home</small></a>
+        <a href="{% url 'dashboard:members' %}" class="{% if u == 'members' or u == 'member' %}on{% endif %}"><span class="ms">groups</span><small>Members</small></a>
+        <a href="{% url 'dashboard:payments' %}" class="{% if u == 'payments' %}on{% endif %}"><span class="ms">price_check</span><small>Payments</small>{% if waiting %}<b>{{ waiting }}</b>{% endif %}</a>
+        <a href="{% url 'dashboard:events' %}" class="{% if u == 'events' or u == 'event_registrations' %}on{% endif %}"><span class="ms">qr_code_scanner</span><small>Check-in</small></a>
+        <button type="button" x-on:click="sidebarToggle()" data-no-busy><span class="ms">menu</span><small>Menu</small></button>
+    </nav>
+    {% endwith %}
+    {% endif %}
+{% endblock %}

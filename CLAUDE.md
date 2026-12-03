@@ -106,7 +106,7 @@ Imekamilika:
 - Usajili (wizard ya hatua 4), portal ya mwanachama, ukurasa wa kadi (`/portal/card/`), PDF ya ID card, verify kwa namba au QR
 - Malipo: Lipa/bank kwa uthibitisho wa treasurer, cash ya ofisini, sandbox ya majaribio; AzamPay imeandikwa (haijawashwa)
 - Mikutano: usajili, malipo, badge PDF, check-in
-- Admin (Unfold) yenye dashboard, launch checklist, members DB, export CSV, logout inayoonekana
+- Admin (Unfold): dashboard v2 (hero moja ya kijani, quick actions 5, checklist yenye pete ya maendeleo, KPI kwa Fraunces), kitufe cha "Menu" chenye neno (`templates/unfold/helpers/welcomemsg.html`), dock ya chini kwenye simu/tablet (`templates/admin/base_site.html`), rangi za base zenye kijani (dark mode haina navy), members DB, export CSV, logout inayoonekana
 - Deploy: Render + Supabase Postgres + Supabase Storage (live: tanpa.onrender.com)
 - About: historia, vision/mission za PDF rasmi, core values 8, strategic commitments, timeline ya mikutano 1–5, waanzilishi 17, muundo wa uongozi (organogram), motto; vyote vinahaririwa kwenye Website settings
 - Mkutano wa 5 (5–7 May 2027, PSSF Millennium Tower-1, Dar es Salaam) umewekwa kama mkutano ujao (usajili bado umefungwa)

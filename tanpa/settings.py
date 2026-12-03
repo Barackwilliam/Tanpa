@@ -288,6 +288,12 @@ UNFOLD = {
     "SCRIPTS": [lambda request: static("js/busy.js")],
     "LOGIN": {"image": lambda request: static("img/gallery/tanpa-02.webp")},
     "COLORS": {
+        # Green-tinted greys so dark mode matches the TANPA greens (not navy).
+        "base": {
+            "50": "#f7f9f8", "100": "#eef2f0", "200": "#dfe5e1", "300": "#c2ccc6",
+            "400": "#94a39a", "500": "#6b7a71", "600": "#4d5a52", "700": "#36423b",
+            "800": "#222c26", "900": "#121a15", "950": "#0a100c",
+        },
         "primary": {
             "50": "#ecfbf1", "100": "#d0f5dd", "200": "#a4eabf", "300": "#6dd898",
             "400": "#35bd6d", "500": "#14a24f", "600": "#0a8f3c", "700": "#087032",
