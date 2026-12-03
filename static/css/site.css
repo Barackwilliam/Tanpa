@@ -1387,3 +1387,11 @@ h1,h2,h3{overflow-wrap:break-word}
 .evf-cal{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.14);color:#e7f3ea;font-weight:600;font-size:.94rem;transition:background .25s,border-color .25s}
 .evf-cal:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.3);color:#fff}
 .evf-cal svg{color:var(--y)}
+
+/* auth pages: photo sits in a rounded panel below the nav, so the nav never straddles two backgrounds */
+@media(min-width:901px){
+  .auth{padding:96px 16px 16px;gap:16px;min-height:100svh}
+  .auth-art{border-radius:var(--r-xl);min-height:calc(100svh - 112px);padding:48px}
+  .auth-form{padding:40px 24px}
+}
+.page-light .nav{background:#fff}
