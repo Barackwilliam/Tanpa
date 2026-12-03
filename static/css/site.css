@@ -1321,3 +1321,51 @@ h1,h2,h3{overflow-wrap:break-word}
 .coming,.ev-list .coming{padding-bottom:100px!important}
 .coming[style*="text-align:left"] svg{margin-left:0}
 .coming[style*="text-align:left"] p{margin-left:0!important}
+
+/* ---------- Fees as a payment path (home + membership) ---------- */
+.fpath{position:relative}
+.fp-line{position:absolute;left:0;right:0;top:20px;width:100%;height:56px;z-index:0;pointer-events:none}
+.fp-line path{fill:none;stroke:var(--g-400);stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.7;stroke-dasharray:2400;stroke-dashoffset:2400}
+.fpath.revealed .fp-line path,.no-js .fp-line path{animation:draw 3.5s var(--ease) .2s forwards}
+.fp-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;position:relative;z-index:1}
+.fp{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:28px 30px 30px;transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+.fp:hover{transform:translateY(-6px);box-shadow:var(--sh-2);border-color:var(--g-100)}
+.fp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.fp-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--g-900);color:var(--g-300)}
+.fp-n{font-family:var(--f-display);font-size:2.6rem;font-weight:700;line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px #c6d6cb}
+.fp-k{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.fp-amt{display:block;font-family:var(--f-display);font-size:clamp(2.4rem,3.6vw,3.1rem);line-height:1;letter-spacing:-.035em;color:var(--ink);margin:.55rem 0 .9rem}
+.fp-amt sup{font-size:.95rem;color:var(--g-600);margin-right:5px;vertical-align:1.1em;letter-spacing:0}
+.fp-when{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:var(--g-50);color:var(--g-700);font-size:.8rem;font-weight:700}
+.fp-when::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.fp p{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--body);font-size:.95rem;line-height:1.55}
+.fp.hot{background:var(--g-950);border-color:var(--g-950);color:#c7dacd}
+.fp.hot .fp-ic{background:var(--y);color:var(--g-900)}
+.fp.hot .fp-n{-webkit-text-stroke-color:rgba(255,214,10,.5)}
+.fp.hot .fp-k{color:var(--y)}
+.fp.hot .fp-amt{color:#fff}
+.fp.hot .fp-amt sup{color:var(--g-300)}
+.fp.hot .fp-when{background:rgba(255,214,10,.12);color:var(--y)}
+.fp.hot p{color:#c7dacd;border-top-color:rgba(255,255,255,.1)}
+.fp-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:22px;padding:18px 18px 18px 26px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--line)}
+.fp-pay{display:inline-flex;align-items:center;gap:10px;color:var(--body);font-weight:600;font-size:.95rem}
+.fp-pay svg{color:var(--g-600)}
+@media(max-width:900px){
+  .fp-steps{grid-template-columns:1fr;gap:14px;padding-left:22px}
+  .fp-steps::before{content:"";position:absolute;left:6px;top:30px;bottom:30px;width:2px;background:var(--g-100)}
+  .fp::before{content:"";position:absolute;left:-22px;top:38px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--g-500)}
+  .fp.hot::before{border-color:var(--y);background:var(--g-900)}
+  .fp-line{display:none}
+  .fp{padding:22px 22px 24px}
+  .fp-top{margin-bottom:18px}
+  .fp-foot{padding:18px;justify-content:center;text-align:center}
+  .fp-foot .btn{width:100%}
+}
+@media(min-width:901px){
+  .fpath{padding-top:64px}
+  .fp-line{top:0;height:52px}
+  .fp-line path{opacity:.9}
+  .fp::after{content:"";position:absolute;left:50%;top:-40px;width:2px;height:40px;background:var(--g-100);transform:translateX(-50%)}
+  .fp::before{content:"";position:absolute;left:50%;top:-48px;width:14px;height:14px;border-radius:50%;background:var(--mist);border:3px solid var(--g-500);transform:translateX(-50%);z-index:1}
+  .fp.hot::before{border-color:var(--y);background:var(--g-900)}
+}

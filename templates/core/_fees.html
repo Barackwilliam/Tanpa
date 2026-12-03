@@ -1,0 +1,30 @@
+{% load humanize %}<div class="fpath" data-reveal>
+  <svg class="fp-line" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 H90 l6 -4 5 4 H116 l6 8 8 -30 9 40 7 -22 5 4 H156 q10 -10 20 0 H490 l6 -4 5 4 H516 l6 8 8 -30 9 40 7 -22 5 4 H556 q10 -10 20 0 H890 l6 -4 5 4 H916 l6 8 8 -30 9 40 7 -22 5 4 H956 q10 -10 20 0 H1200"/></svg>
+  <ol class="fp-steps">
+    <li class="fp">
+      <div class="fp-top"><span class="fp-ic">{% include "partials/icon.html" with name="user" size=22 %}</span><span class="fp-n">01</span></div>
+      <small class="fp-k">Entry fee</small>
+      <b class="fp-amt"><sup>TZS</sup>{{ fees.entry_fee|intcomma }}</b>
+      <span class="fp-when">Once, when you join</span>
+      <p>Makes you an active member and issues your membership number.</p>
+    </li>
+    <li class="fp">
+      <div class="fp-top"><span class="fp-ic">{% include "partials/icon.html" with name="calendar" size=22 %}</span><span class="fp-n">02</span></div>
+      <small class="fp-k">Annual subscription</small>
+      <b class="fp-amt"><sup>TZS</sup>{{ fees.annual_fee|intcomma }}</b>
+      <span class="fp-when">Every year</span>
+      <p>Your yearly subscription. The portal reminds you when it is due.</p>
+    </li>
+    <li class="fp hot">
+      <div class="fp-top"><span class="fp-ic">{% include "partials/icon.html" with name="card" size=22 %}</span><span class="fp-n">03</span></div>
+      <small class="fp-k">Membership ID card</small>
+      <b class="fp-amt"><sup>TZS</sup>{{ fees.card_fee|intcomma }}</b>
+      <span class="fp-when">Once</span>
+      <p>Unlocks your official digital ID card with QR verification.</p>
+    </li>
+  </ol>
+  <div class="fp-foot">
+    <span class="fp-pay">{% include "partials/icon.html" with name="pay" size=18 %} Pay online in the member portal</span>
+    <a class="btn btn-yellow" href="{% url 'members:register' %}">Become a member {% include "partials/icon.html" with name="arrow" size=18 %}</a>
+  </div>
+</div>

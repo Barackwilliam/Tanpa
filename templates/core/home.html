@@ -141,11 +141,7 @@
   <div class="wrap">
     <div class="head center" data-reveal><span class="kicker">{% if fees %}{{ fees.year }} membership{% else %}Membership{% endif %}</span><h2>Membership fees</h2></div>
     {% if fees %}
-    <div class="fees">
-      <div class="fee" data-reveal><small>Entry fee</small><b><sup>TZS</sup>{{ fees.entry_fee|intcomma }}</b><p class="muted" style="margin:0">One-time payment.</p></div>
-      <div class="fee" data-reveal style="--d:.08s"><small>Annual subscription</small><b><sup>TZS</sup>{{ fees.annual_fee|intcomma }}</b><p class="muted" style="margin:0">Payable annually.</p></div>
-      <div class="fee hot" data-reveal style="--d:.16s"><small style="color:var(--y)">Membership ID card</small><b><sup>TZS</sup>{{ fees.card_fee|intcomma }}</b><p style="margin:0 0 12px">One-time payment to unlock your digital ID card.</p><a class="btn btn-yellow btn-sm" href="{% url 'members:register' %}">Become a member →</a></div>
-    </div>
+    {% include "core/_fees.html" %}
     {% else %}
     <div class="tba" data-reveal style="max-width:640px;margin:0 auto"><div class="ic">{% include "partials/icon.html" with name="clock" %}</div><div><b style="color:var(--ink)">Fees coming soon</b><br><span class="muted">Membership registration is open. Fee details and payment options will be announced soon.</span></div></div>
     {% endif %}
