@@ -1,0 +1,127 @@
+# CLAUDE.md — TANPA website & member portal
+
+Faili hili ni "kumbukumbu" ya project. Linasomwa kiotomatiki mwanzoni mwa kila session. Ni chanzo kikuu cha ukweli kuhusu project hii: lisome kwanza, liamini, na liweke likiwa sahihi.
+
+## 🔒 Sheria za kudumu (Claude: soma na fuata hizi kila session)
+
+**A. Mwanzo wa session**
+- Soma faili hili lote kabla ya kufanya kitu chochote.
+- Kama sehemu zilizo chini bado zina [placeholders]: chunguza code, jaza kila sehemu, commit na push, kisha nieleze kwa ufupi ulichojaza.
+- Kama faili tayari limejazwa: nieleze kwa mistari 3-5 hali ilivyo sasa na hatua inayofuata, kisha niulize tuanze na nini. Usianze kazi kabla sijajibu.
+- Usisome files nyingi bila sababu. Soma tu zinazohitajika kwa kazi iliyopo, ili kuokoa token.
+
+**B. Wakati wa kazi**
+- Fuata Maamuzi muhimu na Conventions zilizo hapa chini. Usizijadili upya bila sababu.
+- Ukitaka kufanya kitu kinachopingana na faili hili, niulize kwanza.
+- Kabla ya mabadiliko makubwa (kufuta files, kubadilisha database schema, kubadilisha stack, ku-install dependencies mpya), nieleze mpango kwa ufupi na usubiri nikubali.
+- Kazi ikiwa na hatua nyingi, fanya hatua moja baada ya nyingine na uthibitishe kila moja inafanya kazi.
+- Majibu yawe mafupi na ya moja kwa moja. Usirudie code nzima kama umebadilisha mistari michache tu.
+
+**C. Ku-update faili hili (kiotomatiki)**
+- Kila unapokamilisha kazi kamili (feature, bug fix, refactor, au badiliko la muundo), update faili hili KABLA ya ku-commit, na mabadiliko yake yaingie kwenye commit ile ile.
+- Sehemu za ku-update: Hali ilivyo sasa, Hatua zinazofuata, Maamuzi muhimu, Bugs zinazojulikana, na Stack / Muundo / Commands / Env vars ikiwa zimebadilika.
+- Usi-update kwa kila badiliko dogo (typo, mstari mmoja). Ni kwa kila kazi iliyokamilika tu.
+- Nikisema "tumemaliza", fanya update ya mwisho, commit, push, kisha nionyeshe kwa ufupi ulichobadilisha.
+
+**D. Ubora wa faili hili**
+- Andika hali ya sasa tu, sio historia.
+- Lisizidi mistari ~200. Likikaribia, fupisha na ondoa maelezo yaliyopitwa na wakati.
+- Usiguse sehemu ambazo hazijabadilika.
+- KAMWE usiweke password, API keys, tokens, au data binafsi humu.
+
+**E. Git**
+- Commit messages ziwe wazi, kwa mfano: `feat: ongeza login ya Google`, `fix: rekebisha hesabu ya bei`.
+- Usi-push kwenye `main` moja kwa moja. Angalia sehemu ya Conventions.
+- Usi-commit `.env` au files zenye siri.
+
+## 📌 Project ni nini
+Website na mfumo wa wanachama wa **Tanzania Association of Non Physician Anaesthetists (TANPA)**, imetengenezwa na **JamiiTek**. Wanachama wanajisajili, wanalipa kiingilio na ada ya mwaka, wanapata namba ya uanachama na ID card ya PDF yenye QR ya kuhakiki, na wanajisajili kwa mikutano. Staff wanasimamia kila kitu kupitia admin.
+
+## 🛠️ Tech stack
+- Lugha: Python 3.13 (Render), HTML/CSS/JS bila framework ya frontend
+- Frontend: Django templates, `static/css/site.css`, `static/js/site.js` (vanilla JS)
+- Backend: Django 5.2 LTS; admin ni django-unfold 0.111 (inahitaji Python ≥3.13)
+- Database: Supabase Postgres kupitia `DATABASE_URL` (Session pooler); SQLite ikiwa haipo (dev)
+- Storage: Supabase Storage, `core/storage.py` (bucket public `tanpa-media`, private `tanpa-private` kwa slip za malipo)
+- Auth: Django auth (login kwa email au namba ya uanachama)
+- Hosting / Deploy: Render (`render.yaml` Blueprint, `build.sh`, gunicorn, health check `/healthz`)
+- Huduma za nje: AzamPay (mobile money, bado haijawashwa), SMTP email, ReportLab + qrcode (PDF)
+
+## 📁 Muundo wa project
+```
+tanpa/       # settings (env vars, Supabase, Unfold sidebar), urls, wsgi
+core/        # SiteSettings, Leader, Post, GalleryImage, Partner, ContactMessage; storage ya Supabase; PDF helpers; seed_demo
+members/     # Member, Cadre, usajili, portal, ukurasa wa kadi, idcard.py (PDF), verify, import_members
+payments/    # FeeSchedule, Payment, checkout, AzamPay, callback, receipts
+events/      # Event, EventRegistration, usajili wa mikutano, badge PDF, check-in
+dashboard/   # kurasa za staff ndani ya admin (members DB, payments, events) + dashboard callback
+templates/   # templates zote (admin/index.html = dashboard ya admin)
+static/      # css (site.css, admin.css), js, fonts (OFL, kwa PDF), img (logo, picha za mkutano)
+tests/       # test_flows.py, test_storage.py
+```
+
+## ▶️ Jinsi ya ku-run
+```
+pip install -r requirements.txt
+python manage.py migrate && python manage.py seed_demo      # --members = data ya majaribio tu, si production
+python manage.py runserver
+python manage.py test tests
+```
+Production build (Render): `./build.sh` (install, collectstatic, migrate, superuser, seed_demo).
+
+## 🔑 Environment variables
+Majina tu. Orodha kamili na maelezo: `.env.example` na `render.yaml`.
+- `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `SITE_URL` (URL ya QR kwenye kadi)
+- `DATABASE_URL`: Supabase Postgres
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret key, server tu), `SUPABASE_PUBLIC_BUCKET`, `SUPABASE_PRIVATE_BUCKET`
+- `DJANGO_SUPERUSER_USERNAME` / `_EMAIL` / `_PASSWORD`: admin wa kwanza (build.sh)
+- `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`
+- `PAYMENT_SANDBOX` (lazima `false` production), `AZAMPAY_ENABLED`, `AZAMPAY_LIVE`, `AZAMPAY_APP_NAME`, `AZAMPAY_CLIENT_ID`, `AZAMPAY_CLIENT_SECRET`, `AZAMPAY_API_KEY`, `AZAMPAY_CALLBACK_TOKEN`
+- Hiari: `RUN_SEED`, `DB_CONN_MAX_AGE`, `LOG_LEVEL`, `DJANGO_HSTS_SECONDS`, `DJANGO_SSL_REDIRECT`. Render inaweka `RENDER_EXTERNAL_HOSTNAME` yenyewe.
+
+## 🧭 Maamuzi muhimu
+- Hakuna maudhui ya kubuni: kila taarifa ambayo TANPA haijatoa inabaki wazi na kuingizwa kupitia admin; sehemu tupu zinajificha au zinaonyesha "coming soon".
+- Data halisi ya TANPA (vision, mission, core values) inaingizwa kwa data migration inayojaza tu sehemu zilizo wazi, ili isifute kilichoandikwa kwenye admin.
+- Active = kiingilio kimelipwa + ada ya mwaka huu imelipwa; neno rasmi ni "Non-active" (si "Inactive").
+- Namba ya uanachama `TANPA/YYYY/NNNN`, inatolewa mara moja kiingilio kikithibitishwa.
+- ID card: mbele Design 1 "Classic Official", nyuma Design 2 "Vital Signs" yenye QR halisi; kadi hiyo hiyo inaonyeshwa kwenye website (inageuka).
+- Kadi haionyeshi email, simu, NIDA wala tarehe ya kuzaliwa, kwa usalama wa taarifa binafsi.
+- Design: mandhari ya "vital signs" (ECG) kwa rangi za logo; kila sehemu ya kijani giza ina rangi moja (hakuna gradient/glow); gridi ya nyuma imefifishwa; logo watermarks zinabaki.
+- Maneno: taarifa fupi zenye maana, si "story"; mteja huidhinisha maneno kabla hayajaandikwa.
+- Django 5.2 + Python 3.13 kwa sababu django-unfold 0.111 inazihitaji.
+
+## 📐 Conventions
+- Naming: snake_case (Python), CSS classes fupi kwa sehemu (`tp-*` = admin, `idc-*` = kadi, `j-*` = hatua 4).
+- Mtindo wa code: Django views za kawaida (function views); CSS mpya inaongezwa mwisho wa `site.css` kwa sehemu yenye kichwa.
+- Lugha ya UI: Kiingereza; mawasiliano na mteja ni Kiswahili.
+- Git workflow: kazi kwenye branch `claude/new-session-sqpt0s`; inasukumwa `main` (Render auto-deploy) tu mteja akisema "sukuma".
+- Kabla ya kubadilisha design/maneno: tengeneza mockup/screenshot (simu na laptop 1366×768) mteja aone kwanza.
+- Epuka: kubuni maudhui, `seed_demo --members` kwenye production, `PAYMENT_SANDBOX=true` au `DJANGO_DEBUG=true` live, kugusa mpangilio wa simu unaporekebisha desktop.
+
+## ✅ Hali ilivyo sasa
+Imekamilika:
+- Website ya umma (Home, About, Membership, Conferences, News, Gallery, Contact, Verify), design ya vital signs, responsive simu na laptop
+- Usajili (wizard ya hatua 4), portal ya mwanachama, ukurasa wa kadi (`/portal/card/`), PDF ya ID card, verify kwa namba au QR
+- Malipo: Lipa/bank kwa uthibitisho wa treasurer, cash ya ofisini, sandbox ya majaribio; AzamPay imeandikwa (haijawashwa)
+- Mikutano: usajili, malipo, badge PDF, check-in
+- Admin (Unfold) yenye dashboard, launch checklist, members DB, export CSV, logout inayoonekana
+- Deploy: Render + Supabase Postgres + Supabase Storage (live: tanpa.onrender.com)
+- Vision, mission na core values halisi za TANPA zimeingizwa
+- Tests 27 zinapita
+
+Inaendelea:
+- Kujaza maudhui halisi kupitia admin (ada, cadres, about/historia, objectives, viongozi, mawasiliano, Lipa/bank)
+
+## 🐛 Bugs zinazojulikana
+- Hakuna kinachojulikana kwa sasa.
+- AzamPay haijajaribiwa dhidi ya akaunti halisi (inahitaji sandbox kwanza).
+
+## 🎯 Hatua zinazofuata (kwa kipaumbele)
+1. TANPA kujaza kwenye admin: ada ya mwaka, cadres, mawasiliano, namba ya Lipa/bank
+2. About/historia, objectives na viongozi (picha na vyeo)
+3. Akaunti ya AzamPay merchant → kujaribu sandbox → kuwasha live
+4. Email (SMTP) kwa password reset na risiti
+5. Domain `tanpa.co.tz` kwenye Render, kisha `SITE_URL=https://tanpa.co.tz`; Render plan Starter ikienda live
+6. Hiari: sahihi ya Katibu/Mwenyekiti kwenye kadi; Mr/Ms/Dr kwenye jina la kadi (kusubiri uamuzi)
+
+_Ilisasishwa mwisho: 2026-12-03_
