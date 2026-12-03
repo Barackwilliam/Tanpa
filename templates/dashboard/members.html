@@ -30,7 +30,7 @@
         <td>{{ m.phone }}</td>
         <td class="muted">{{ m.cadre_name|default:"—" }}</td>
         <td>{{ m.region }}</td>
-        <td><span class="tp-pill {{ st }}">{% if st == "active" %}Active{% elif st == "non_active" %}Non-active{% elif st == "pending" %}Pending{% else %}Suspended{% endif %}</span></td>
+        <td><span class="tp-pill {% if st == "active_unpaid" %}awaiting{% else %}{{ st }}{% endif %}">{% if st == "active" %}Active{% elif st == "active_unpaid" %}Active · {{ year }} fee due{% elif st == "pending" %}Pending{% else %}Suspended{% endif %}</span></td>
       </tr>
     {% empty %}<tr><td colspan="6"><div class="tp-empty"><span class="ms">person_search</span>No members match these filters.</div></td></tr>{% endfor %}
     </tbody>

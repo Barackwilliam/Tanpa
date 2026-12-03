@@ -70,6 +70,8 @@ def dashboard(request):
 
     return render(request, "members/dashboard.html", {
         "guilloche": guilloche_svg(),
+        "annual_due": member.annual_due(year),
+        "card_unlocked": member.has_card_access,
         "qr": _qr_data_uri(f"{dj_settings.SITE_URL}{member.get_verify_url()}") if member.membership_number else "",
         "photo_url": member.photo.url if member.photo else "",
         "initials": (member.first_name[:1] + member.last_name[:1]).upper(),
@@ -112,17 +114,19 @@ def start_payment(request, purpose):
         messages.info(request, "Membership fees have not been published yet. Please check back soon.")
         return redirect("members:dashboard")
 
-    if purpose == "joining":
+    if purpose in ("joining", "entry"):
+        # Step 1: entry fee only. It makes the member active and issues the number.
         if member.entry_fee_paid:
             return redirect("members:dashboard")
-        if member.has_paid_year(year):
-            purpose, amount = Payment.Purpose.ENTRY, fees.entry_fee
-        else:
-            amount = fees.entry_fee + fees.annual_fee
-    elif purpose == "entry":
-        if member.entry_fee_paid:
+        purpose, amount = Payment.Purpose.ENTRY, fees.entry_fee
+    elif purpose == "card":
+        # ID card fee (one-time), available once the member is active.
+        if not member.entry_fee_paid:
+            messages.info(request, "Pay the entry fee first to become a member.")
             return redirect("members:dashboard")
-        amount = fees.entry_fee
+        if member.has_card_access:
+            return redirect("members:card")
+        purpose, amount = Payment.Purpose.CARD, fees.card_fee
     elif purpose == "annual":
         try:
             year = int(request.POST.get("year") or year)
@@ -132,7 +136,7 @@ def start_payment(request, purpose):
             messages.error(request, "That subscription year is not available.")
             return redirect("members:dashboard")
         if not member.entry_fee_paid:
-            messages.info(request, "New members pay the entry fee together with the first year's subscription.")
+            messages.info(request, "Pay the entry fee first to become a member.")
             return redirect("members:dashboard")
         if member.has_paid_year(year):
             messages.info(request, f"Your {year} subscription is already paid.")
@@ -187,6 +191,7 @@ def card(request):
         "photo_url": member.photo.url if member.photo else "",
         "initials": (member.first_name[:1] + member.last_name[:1]).upper(),
         "is_active": member.is_active_member,
+        "card_unlocked": member.has_card_access,
     })
 
 
@@ -213,8 +218,11 @@ def sample_card_context():
 def id_card(request):
     member = request.user.member
     if not member.is_active_member:
-        messages.error(request, "The ID card is available to active members only. Please clear your fees first.")
+        messages.error(request, "The ID card is available to active members only. Please pay the entry fee first.")
         return redirect("members:dashboard")
+    if not member.has_card_access:
+        messages.info(request, "Pay the ID card fee to unlock your membership card.")
+        return redirect("members:card")
     if not member.photo:
         messages.warning(request, "Please upload a passport photo before downloading your ID card.")
         return redirect("members:profile")

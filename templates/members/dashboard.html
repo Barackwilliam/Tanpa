@@ -7,7 +7,7 @@
     <div>
       <span class="kicker light">Member portal · {% now "l j F" %}</span>
       <h1>Habari, {{ member.first_name }}.</h1>
-      <p style="font-size:1.12rem;max-width:30em">{% if member.is_active_member %}You're all set for {{ year }}. Your card is ready to download.{% elif member.status == "pending" %}One step left: pay your fees to receive your membership number and ID card.{% elif member.status == "suspended" %}Your membership is currently suspended. Please contact the secretariat.{% else %}Renew your {{ year }} subscription to become active again.{% endif %}</p>
+      <p style="font-size:1.12rem;max-width:30em">{% if member.status == "pending" %}One step left: pay the entry fee to receive your membership number.{% elif member.status == "suspended" %}Your membership is currently suspended. Please contact the secretariat.{% elif annual_due %}You're an active member. Your {{ year }} annual subscription is due.{% else %}You're an active member and up to date for {{ year }}.{% endif %}</p>
       {% if member.membership_number %}<p class="mono" style="color:var(--y);font-size:1.1rem;margin:0">{{ member.membership_number }}</p>{% endif %}
     </div>
     <div class="idc-stage">
@@ -21,21 +21,35 @@
   <div class="wrap">
     {% with st=member.status %}
     <div class="status-xl {{ st }}" data-reveal>
-      <div class="ring" style="--p:{% if st == 'active' %}100{% elif st == 'pending' %}25{% elif st == 'non_active' %}50{% else %}100{% endif %}">
+      <div class="ring" style="--p:{% if st == 'active' %}100{% elif st == 'pending' %}25{% else %}100{% endif %}">
         {% if st == "active" %}{% include "partials/icon.html" with name="check" %}{% elif st == "pending" %}{% include "partials/icon.html" with name="clock" %}{% else %}{% include "partials/icon.html" with name="x" %}{% endif %}
       </div>
       <div>
-        {% if st == "active" %}<h3>Active member · {{ year }}</h3><p>Entry fee and {{ year }} subscription paid. Thank you for supporting TANPA.</p>
-        {% elif st == "pending" %}<h3>Complete your membership</h3><p>{% if fees %}Entry fee TZS {{ fees.entry_fee|intcomma }} + {{ year }} subscription TZS {{ fees.annual_fee|intcomma }}.{% else %}Fees will be published soon. We'll be ready for your payment then.{% endif %}</p>
-        {% elif st == "suspended" %}<h3>Membership suspended</h3><p>Please contact the TANPA secretariat for help.</p>
-        {% else %}<h3>{{ year }} subscription not paid</h3><p>You're currently <b>non-active</b>.{% if fees %} Renew for TZS {{ fees.annual_fee|intcomma }}.{% endif %}</p>{% endif %}
+        {% if st == "active" %}<h3>Active member</h3><p>Membership number {{ member.membership_number }}. Thank you for supporting TANPA.</p>
+        {% elif st == "pending" %}<h3>Complete your membership</h3><p>{% if fees %}Pay the entry fee of TZS {{ fees.entry_fee|intcomma }} to become an active member.{% else %}Fees will be published soon. We'll be ready for your payment then.{% endif %}</p>
+        {% else %}<h3>Membership suspended</h3><p>Please contact the TANPA secretariat for help.</p>{% endif %}
       </div>
       <div>
-        {% if st == "active" %}<a class="btn btn-primary btn-lg" href="{% url 'members:card' %}">{% include "partials/icon.html" with name="card" size=18 %} View my ID card</a>
-        {% elif st == "pending" and fees %}<form method="post" action="{% url 'members:pay' 'joining' %}">{% csrf_token %}<button class="btn btn-yellow btn-lg">Pay TZS {{ fees.joining_total|intcomma }} {% include "partials/icon.html" with name="arrow" size=18 %}</button></form>
-        {% elif st == "non_active" and fees %}<form method="post" action="{% url 'members:pay' 'annual' %}">{% csrf_token %}<input type="hidden" name="year" value="{{ year }}"><button class="btn btn-yellow btn-lg">Renew {{ year }} {% include "partials/icon.html" with name="arrow" size=18 %}</button></form>{% endif %}
+        {% if st == "pending" and fees %}<form method="post" action="{% url 'members:pay' 'entry' %}">{% csrf_token %}<button class="btn btn-yellow btn-lg">Pay TZS {{ fees.entry_fee|intcomma }} {% include "partials/icon.html" with name="arrow" size=18 %}</button></form>
+        {% elif st == "active" and card_unlocked %}<a class="btn btn-primary btn-lg" href="{% url 'members:card' %}">{% include "partials/icon.html" with name="card" size=18 %} View my ID card</a>{% endif %}
       </div>
     </div>
+
+    {% if st == "active" and annual_due and fees %}
+    <div class="reminder" data-reveal>
+      <span class="rm-ic">{% include "partials/icon.html" with name="clock" %}</span>
+      <div><b>Reminder: {{ year }} annual subscription</b><p>Your annual subscription of TZS {{ fees.annual_fee|intcomma }} for {{ year }} has not been paid yet.</p></div>
+      <form method="post" action="{% url 'members:pay' 'annual' %}">{% csrf_token %}<input type="hidden" name="year" value="{{ year }}"><button class="btn btn-yellow">Pay TZS {{ fees.annual_fee|intcomma }}</button></form>
+    </div>
+    {% endif %}
+
+    {% if st == "active" and not card_unlocked and fees %}
+    <div class="reminder card-rm" data-reveal>
+      <span class="rm-ic">{% include "partials/icon.html" with name="card" %}</span>
+      <div><b>Get your membership ID card</b><p>Pay the one-time ID card fee of TZS {{ fees.card_fee|intcomma }} to download your official card.</p></div>
+      <form method="post" action="{% url 'members:pay' 'card' %}">{% csrf_token %}<button class="btn btn-primary">Pay TZS {{ fees.card_fee|intcomma }}</button></form>
+    </div>
+    {% endif %}
     {% endwith %}
 
     {% if open_payments %}
@@ -51,7 +65,7 @@
     {% endif %}
 
     <div class="qgrid">
-      <a class="qa" href="{% url 'members:card' %}" data-reveal><span class="go">↗</span><div class="ic">{% include "partials/icon.html" with name="card" %}</div><b>ID card</b><small>{% if member.is_active_member %}View &amp; download{% else %}See what you need{% endif %}</small></a>
+      <a class="qa" href="{% url 'members:card' %}" data-reveal><span class="go">↗</span><div class="ic">{% include "partials/icon.html" with name="card" %}</div><b>ID card</b><small>{% if card_unlocked %}View &amp; download{% elif member.is_active_member %}Unlock for TZS {{ fees.card_fee|intcomma }}{% else %}See what you need{% endif %}</small></a>
       <a class="qa" href="{% url 'events:list' %}" data-reveal style="--d:.05s"><span class="go">↗</span><div class="ic">{% include "partials/icon.html" with name="calendar" %}</div><b>Conferences</b><small>Register &amp; pay</small></a>
       <a class="qa" href="{% url 'members:payments' %}" data-reveal style="--d:.1s"><span class="go">↗</span><div class="ic">{% include "partials/icon.html" with name="receipt" %}</div><b>Payments</b><small>History &amp; receipts</small></a>
       <a class="qa" href="{% url 'members:profile' %}" data-reveal style="--d:.15s"><span class="go">↗</span><div class="ic">{% include "partials/icon.html" with name="user" %}</div><b>My profile</b><small>Update details &amp; photo</small></a>

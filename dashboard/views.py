@@ -101,7 +101,7 @@ def dashboard_stats(year):
         "active": active,
         "non_active": non_active,
         "pending": pending,
-        "active_rate": round(active * 100 / (active + non_active)) if (active + non_active) else 0,
+        "active_rate": round((active - non_active) * 100 / active) if active else 0,
         "revenue_total": revenue_total,
         "revenue_delta": round((revenue_total - prev) * 100 / prev) if prev else None,
         "revenue": [
@@ -109,7 +109,8 @@ def dashboard_stats(year):
             for r in paid.values("purpose").annotate(total=Sum("amount"), n=Count("id")).order_by("-total")
         ],
         "monthly": _monthly_collections(year),
-        "donut": _donut([("Active", active, "ok"), ("Non-active", non_active, "bad"), ("Pending", pending, "warn")]),
+        "donut": _donut([("Annual fee paid", active - non_active, "ok"), ("Annual fee unpaid", non_active, "bad"),
+                         ("Pending", pending, "warn")]),
         "awaiting": Payment.objects.filter(status=Payment.Status.AWAITING_CONFIRMATION)
         .select_related("user__member", "event_registration__event")[:6],
         "awaiting_count": Payment.objects.filter(status=Payment.Status.AWAITING_CONFIRMATION).count(),
@@ -199,13 +200,13 @@ def members(request):
         elif m.user_id in paid_ids:
             st = "active"
         else:
-            st = "non_active"
+            st = "active_unpaid"
         rows.append((m, st))
     params = request.GET.copy()
     params.pop("page", None)
     return render(request, "dashboard/members.html", _admin_ctx(request, title="Members database", **{
         "page": page, "rows": rows, "year": year, "count": qs.count(),
-        "status_tabs": [("", "All"), ("active", "Active"), ("non_active", "Non-active"), ("pending", "Pending"),
+        "status_tabs": [("", "All"), ("active", "Active"), ("non_active", "Annual fee unpaid"), ("pending", "Pending"),
                         ("suspended", "Suspended")],
         "regions": REGION_CHOICES, "cadres": Cadre.objects.all(), "f": request.GET, "qs": params.urlencode(),
         "years": range(timezone.localdate().year + 1, timezone.localdate().year - 6, -1),
@@ -234,7 +235,7 @@ def _members_csv(qs, year):
         elif not m.entry_fee_paid:
             st = "Pending"
         else:
-            st = "Active" if year in years else "Non-active"
+            st = "Active" if year in years else "Active (annual fee unpaid)"
         w.writerow([
             m.membership_number or "", m.title, m.first_name, m.middle_name, m.last_name,
             m.get_gender_display(), m.phone, m.user.email, m.cadre_name, m.professional_reg_no,

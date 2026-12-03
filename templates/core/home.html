@@ -95,7 +95,7 @@
       <p class="lede" style="font-size:1.2rem">Active TANPA members can access and download their official digital membership ID card, featuring their photograph, unique membership number and a QR code linked to the official membership verification system.</p>
       <ul class="ticks">
         <li><b>Instant Verification</b> – Scan the QR code to verify membership status through the official TANPA register.</li>
-        <li><b>Real-Time Membership Status</b> – Instantly displays whether a membership is Active or Non-active.</li>
+        <li><b>Real-Time Membership Status</b> – Instantly displays whether a membership is active.</li>
         <li><b>Annual Validity</b> – Valid for the membership year paid, with convenient online renewal.</li>
         <li><b>Digital &amp; Printable</b> – Download your membership card as a PDF, save it on your phone or print it.</li>
       </ul>
@@ -144,7 +144,7 @@
     <div class="fees">
       <div class="fee" data-reveal><small>Entry fee</small><b><sup>TZS</sup>{{ fees.entry_fee|intcomma }}</b><p class="muted" style="margin:0">One-time payment.</p></div>
       <div class="fee" data-reveal style="--d:.08s"><small>Annual subscription</small><b><sup>TZS</sup>{{ fees.annual_fee|intcomma }}</b><p class="muted" style="margin:0">Payable annually.</p></div>
-      <div class="fee hot" data-reveal style="--d:.16s"><small style="color:var(--y)">Total · new members</small><b><sup>TZS</sup>{{ fees.joining_total|intcomma }}</b><p style="margin:0 0 12px">Entry fee + first annual subscription.</p><a class="btn btn-yellow btn-sm" href="{% url 'members:register' %}">Become a member →</a></div>
+      <div class="fee hot" data-reveal style="--d:.16s"><small style="color:var(--y)">Membership ID card</small><b><sup>TZS</sup>{{ fees.card_fee|intcomma }}</b><p style="margin:0 0 12px">One-time payment to unlock your digital ID card.</p><a class="btn btn-yellow btn-sm" href="{% url 'members:register' %}">Become a member →</a></div>
     </div>
     {% else %}
     <div class="tba" data-reveal style="max-width:640px;margin:0 auto"><div class="ic">{% include "partials/icon.html" with name="clock" %}</div><div><b style="color:var(--ink)">Fees coming soon</b><br><span class="muted">Membership registration is open. Fee details and payment options will be announced soon.</span></div></div>

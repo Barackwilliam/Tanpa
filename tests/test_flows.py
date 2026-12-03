@@ -63,9 +63,9 @@ class MembershipFlowTests(TestCase):
         # ID card blocked while not active
         self.assertRedirects(self.client.get(reverse("members:id_card")), reverse("members:dashboard"))
 
-        resp = self.client.post(reverse("members:pay", args=["joining"]))
+        resp = self.client.post(reverse("members:pay", args=["entry"]))
         payment = Payment.objects.get(user=member.user)
-        self.assertEqual(payment.amount, 70000)
+        self.assertEqual((payment.purpose, payment.amount), ("entry", 20000))
         self.assertRedirects(resp, reverse("payments:checkout", args=[payment.reference]))
         self.assertEqual(self.client.get(resp.url).status_code, 200)
 
@@ -74,6 +74,17 @@ class MembershipFlowTests(TestCase):
         self.assertEqual(member.status, Member.Status.ACTIVE)
         self.assertRegex(member.membership_number, rf"^TANPA/{self.year}/0001$")
         self.assertEqual(len(mail.outbox), 1)
+
+        # active, but the annual fee is reminded and the ID card is locked until the card fee is paid
+        portal = self.client.get(reverse("members:dashboard"))
+        self.assertContains(portal, f"Reminder: {self.year} annual subscription")
+        self.assertContains(portal, "Get your membership ID card")
+        self.assertRedirects(self.client.get(reverse("members:id_card")), reverse("members:card"))
+        self.client.post(reverse("members:pay", args=["card"]))
+        card_payment = Payment.objects.get(user=member.user, purpose="card")
+        self.assertEqual(card_payment.amount, 25000)
+        self.client.post(reverse("payments:sandbox", args=[card_payment.reference]))
+        self.assertTrue(member.has_card_access)
 
         pdf = self.client.get(reverse("members:id_card"))
         self.assertEqual(pdf.status_code, 200)
@@ -92,15 +103,17 @@ class MembershipFlowTests(TestCase):
         resp = self.client.post(reverse("login"), {"username": m.membership_number, "password": "S3cure-pass-99"})
         self.assertRedirects(resp, reverse("members:dashboard"))
 
-    def test_non_active_when_year_not_paid(self):
+    def test_active_after_entry_fee_with_annual_reminder(self):
         m = make_member()
-        Payment.objects.create(user=m.user, purpose="joining", year=self.year - 1, amount=70000).mark_paid()
+        Payment.objects.create(user=m.user, purpose="entry", year=self.year, amount=20000).mark_paid()
         m.refresh_from_db()
-        self.assertEqual(m.status, Member.Status.NON_ACTIVE)
-        self.assertEqual(Member.objects.non_active().count(), 1)
-        self.assertEqual(Member.objects.active().count(), 0)
-        Payment.objects.create(user=m.user, purpose="annual", year=self.year, amount=50000).mark_paid()
+        self.assertEqual(m.status, Member.Status.ACTIVE)
+        self.assertTrue(m.annual_due())
         self.assertEqual(Member.objects.active().count(), 1)
+        self.assertEqual(Member.objects.annual_unpaid().count(), 1)
+        Payment.objects.create(user=m.user, purpose="annual", year=self.year, amount=50000).mark_paid()
+        self.assertFalse(m.annual_due())
+        self.assertEqual(Member.objects.annual_unpaid().count(), 0)
 
     def test_mark_paid_is_idempotent(self):
         m = make_member()
@@ -315,12 +328,12 @@ class CardPageTests(TestCase):
         m = make_member(photo=photo())
         self.client.force_login(m.user)
         url = reverse("members:card")
-        self.assertContains(self.client.get(url), "Your card is issued after your first payment")
-        Payment.objects.create(user=m.user, purpose="joining", year=self.year - 1, amount=70000).mark_paid()
+        self.assertContains(self.client.get(url), "Become a member first")
+        Payment.objects.create(user=m.user, purpose="entry", year=self.year, amount=20000).mark_paid()
         page = self.client.get(url)
-        self.assertContains(page, "NON-ACTIVE")
+        self.assertContains(page, "Unlock your ID card")
         self.assertNotContains(page, reverse("members:id_card"))
-        Payment.objects.create(user=m.user, purpose="annual", year=self.year, amount=50000).mark_paid()
+        Payment.objects.create(user=m.user, purpose="card", year=self.year, amount=25000).mark_paid()
         page = self.client.get(url)
         self.assertContains(page, "ACTIVE MEMBER")
         self.assertContains(page, "data:image/png;base64,")

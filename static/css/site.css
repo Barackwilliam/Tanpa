@@ -1084,3 +1084,13 @@ h1,h2,h3{overflow-wrap:break-word}
 .pw-wrap input{padding-right:52px!important}
 .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .pw-toggle:hover{color:var(--g-600);background:var(--g-50)}
+
+/* portal reminders (annual fee, ID card) */
+.reminder{display:flex;align-items:center;gap:18px;margin-top:16px;padding:18px 22px;border-radius:var(--r-lg);background:#fffbeb;border:1px solid #fde68a}
+.reminder.card-rm{background:var(--g-50);border-color:var(--g-100)}
+.rm-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#fef3c7;color:#a16207}
+.card-rm .rm-ic{background:#fff;color:var(--g-600)}
+.reminder b{display:block;color:var(--ink);font-size:1.05rem}
+.reminder p{margin:2px 0 0;color:var(--body);font-size:.95rem}
+.reminder form{margin-left:auto;flex:none}
+@media(max-width:640px){.reminder{flex-direction:column;align-items:flex-start}.reminder form,.reminder .btn{width:100%;margin-left:0}}

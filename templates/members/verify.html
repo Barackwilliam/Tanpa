@@ -7,7 +7,7 @@
     {% if status == "active" %}<div class="band">{% include "partials/icon.html" with name="shield" size=18 %} VERIFIED · ACTIVE MEMBER {{ year }}</div>
     {% elif status == "pending" %}<div class="band warn">REGISTRATION NOT COMPLETE</div>
     {% elif status == "suspended" %}<div class="band bad">MEMBERSHIP SUSPENDED</div>
-    {% else %}<div class="band bad">NON-ACTIVE · {{ year }} NOT PAID</div>{% endif %}
+    {% else %}<div class="band bad">NOT ACTIVE</div>{% endif %}
     <div class="in">
       {% if m.photo %}<img class="photo" src="{{ m.photo.url }}" alt="">{% else %}<div class="ph">{{ m.first_name|slice:":1" }}{{ m.last_name|slice:":1" }}</div>{% endif %}
       <h2>{{ m.display_name }}</h2>

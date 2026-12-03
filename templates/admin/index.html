@@ -35,11 +35,11 @@
 
   <section class="tp-kpis">
     <a class="tp-kpi g" href="{% url 'dashboard:members' %}?status=active&year={{ year }}">
-      <div class="ic"><span class="ms">verified</span></div><span class="l">Active members {{ year }}</span><b>{{ active|intcomma }}</b>
-      <div class="sub">{{ active_rate }}% of registered members</div>
+      <div class="ic"><span class="ms">verified</span></div><span class="l">Active members</span><b>{{ active|intcomma }}</b>
+      <div class="sub">{{ active_rate }}% have paid the {{ year }} annual fee</div>
     </a>
     <a class="tp-kpi r" href="{% url 'dashboard:members' %}?status=non_active&year={{ year }}">
-      <div class="ic"><span class="ms">person_alert</span></div><span class="l">Non-active</span><b>{{ non_active|intcomma }}</b>
+      <div class="ic"><span class="ms">person_alert</span></div><span class="l">Annual fee unpaid</span><b>{{ non_active|intcomma }}</b>
       <div class="sub">{{ year }} subscription not paid</div>
     </a>
     <a class="tp-kpi a" href="{% url 'dashboard:members' %}?status=pending">
@@ -64,7 +64,7 @@
       <div class="tp-donut">
         <div class="center">
           <svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/>{% for d in donut %}{% if d.value %}<circle class="seg {{ d.css }}" cx="50" cy="50" r="42" stroke-dasharray="{{ d.dash }}" stroke-dashoffset="{{ d.offset }}"/>{% endif %}{% endfor %}</svg>
-          <div><span><b>{{ active_rate }}%</b><small>ACTIVE</small></span></div>
+          <div><span><b>{{ active_rate }}%</b><small>PAID {{ year }}</small></span></div>
         </div>
         <div class="tp-legend">{% for d in donut %}<div><i class="{{ d.css }}"></i>{{ d.label }}<b>{{ d.value|intcomma }}</b></div>{% endfor %}</div>
       </div>

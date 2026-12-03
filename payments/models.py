@@ -14,6 +14,7 @@ class FeeSchedule(models.Model):
     year = models.PositiveIntegerField(unique=True)
     entry_fee = models.PositiveIntegerField("Entry fee (kiingilio), TZS")
     annual_fee = models.PositiveIntegerField("Annual subscription (ada ya mwaka), TZS")
+    card_fee = models.PositiveIntegerField("ID card fee (kitambulisho), TZS", default=25000)
 
     class Meta:
         ordering = ["-year"]
@@ -44,6 +45,7 @@ class Payment(models.Model):
         ENTRY = "entry", "Entry fee"
         ANNUAL = "annual", "Annual subscription"
         EVENT = "event", "Conference / meeting registration"
+        CARD = "card", "Membership ID card fee"
 
     class Method(models.TextChoices):
         MOBILE = "mobile", "Mobile money (push to phone)"
@@ -100,6 +102,8 @@ class Payment(models.Model):
     def description(self):
         if self.purpose == self.Purpose.EVENT and self.event_registration_id:
             return f"Registration: {self.event_registration.event.title}"
+        if self.purpose == self.Purpose.CARD:
+            return "Membership ID card fee"
         if self.purpose in self.ANNUAL_PURPOSES:
             return f"{self.get_purpose_display()} {self.year}"
         return self.get_purpose_display()

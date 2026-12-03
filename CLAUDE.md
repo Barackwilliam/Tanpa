@@ -82,7 +82,8 @@ Majina tu. Orodha kamili na maelezo: `.env.example` na `render.yaml`.
 ## 🧭 Maamuzi muhimu
 - Hakuna maudhui ya kubuni: kila taarifa ambayo TANPA haijatoa inabaki wazi na kuingizwa kupitia admin; sehemu tupu zinajificha au zinaonyesha "coming soon".
 - Data halisi ya TANPA (vision, mission, core values) inaingizwa kwa data migration inayojaza tu sehemu zilizo wazi, ili isifute kilichoandikwa kwenye admin.
-- Active = kiingilio kimelipwa + ada ya mwaka huu imelipwa; neno rasmi ni "Non-active" (si "Inactive").
+- Active = kiingilio (20,000) kimelipwa; ada ya mwaka (50,000) haizuii Active, portal inamkumbusha; admin inaiita "Annual fee unpaid".
+- ID card inafunguliwa kwa ada ya kitambulisho TZS 25,000, mara moja tu (`Payment.Purpose.CARD`, `FeeSchedule.card_fee`).
 - Namba ya uanachama `TANPA/YYYY/NNNN`, inatolewa mara moja kiingilio kikithibitishwa.
 - ID card: mbele Design 1 "Classic Official", nyuma Design 2 "Vital Signs" yenye QR halisi; kadi hiyo hiyo inaonyeshwa kwenye website (inageuka).
 - Kadi haionyeshi email, simu, NIDA wala tarehe ya kuzaliwa, kwa usalama wa taarifa binafsi.
@@ -109,10 +110,10 @@ Imekamilika:
 - Vision, mission na core values halisi za TANPA zimeingizwa
 - Cadres 3 (Nurse, Clinical Officer, Assistant Medical Officer), ada 2026 (kiingilio 20,000, ada ya mwaka 50,000), email na P.O. Box ya TANPA: zinaingizwa kwa data migration
 - Kitufe cha kuona/kuficha password kwenye fomu zote za password (site.js)
+- Mtiririko wa malipo: kiingilio 20,000 → Active + namba; ada ya mwaka 50,000 (kikumbusho kwenye portal); kitambulisho 25,000 (mara moja) → ID card
 - Tests 29 zinapita
 
 Inaendelea:
-- Ada ya kitambulisho TZS 25,000 (inasubiri majibu ya mteja: mara moja au kila mwaka, na uhusiano na ada ya mwaka)
 - Historia, mikutano 1–5, wanachama waanzilishi 17 na organogram kwenye About (nyaraka zimepokelewa; vision/mission ya PDF inatofautiana na iliyopo, inasubiri uamuzi)
 - Kujaza kupitia admin: viongozi (majina/picha), simu, namba ya Lipa/bank
 
@@ -121,7 +122,7 @@ Inaendelea:
 - AzamPay haijajaribiwa dhidi ya akaunti halisi (inahitaji sandbox kwanza).
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
-1. Ada ya kitambulisho 25,000 (baada ya majibu) na maudhui ya About kutoka nyaraka rasmi
+1. Maudhui ya About kutoka nyaraka rasmi (historia, mikutano, waanzilishi, uongozi) + vision/mission za PDF
 1b. TANPA kujaza kwenye admin: simu, namba ya Lipa/bank, viongozi
 2. About/historia, objectives na viongozi (picha na vyeo)
 3. Akaunti ya AzamPay merchant → kujaribu sandbox → kuwasha live

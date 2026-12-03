@@ -53,13 +53,17 @@ class MemberQuerySet(models.QuerySet):
         return self.filter(user_id__in=paid)
 
     def active(self, year=None):
-        year = year or timezone.localdate().year
-        return self.with_paid_year(year).filter(entry_fee_paid=True, is_suspended=False)
+        """Active = entry fee paid and not suspended (annual fee is reminded, not required)."""
+        return self.filter(entry_fee_paid=True, is_suspended=False)
 
-    def non_active(self, year=None):
+    def annual_unpaid(self, year=None):
+        """Active members who have not paid this year's subscription yet."""
         year = year or timezone.localdate().year
-        active_ids = self.active(year).values("pk")
-        return self.filter(entry_fee_paid=True).exclude(pk__in=active_ids)
+        paid = self.with_paid_year(year).values("pk")
+        return self.active().exclude(pk__in=paid)
+
+    # kept for the admin filters/exports that already use it
+    non_active = annual_unpaid
 
     def pending(self):
         return self.filter(entry_fee_paid=False)
@@ -150,9 +154,25 @@ class Member(models.Model):
             return self.Status.SUSPENDED
         if not self.entry_fee_paid:
             return self.Status.PENDING
-        if self.has_paid_year(year):
-            return self.Status.ACTIVE
-        return self.Status.NON_ACTIVE
+        return self.Status.ACTIVE
+
+    def annual_due(self, year=None):
+        """True when an active member still owes this year's subscription."""
+        year = year or timezone.localdate().year
+        return self.status_for(year) == self.Status.ACTIVE and not self.has_paid_year(year)
+
+    @property
+    def annual_due_now(self):
+        return self.annual_due()
+
+    @property
+    def has_card_access(self):
+        """ID card unlocked by a paid card fee (one-time)."""
+        from payments.models import Payment
+
+        return Payment.objects.filter(
+            user=self.user, status=Payment.Status.PAID, purpose=Payment.Purpose.CARD
+        ).exists()
 
     @property
     def status(self):
