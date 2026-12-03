@@ -1078,3 +1078,9 @@ h1,h2,h3{overflow-wrap:break-word}
 /* events: compact empty state, solid date tiles */
 .ev-list .coming{padding:36px 20px}
 .ev .d{background:var(--g-700)}
+
+/* show/hide password */
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:52px!important}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.pw-toggle:hover{color:var(--g-600);background:var(--g-50)}

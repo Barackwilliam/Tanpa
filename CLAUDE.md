@@ -107,17 +107,22 @@ Imekamilika:
 - Admin (Unfold) yenye dashboard, launch checklist, members DB, export CSV, logout inayoonekana
 - Deploy: Render + Supabase Postgres + Supabase Storage (live: tanpa.onrender.com)
 - Vision, mission na core values halisi za TANPA zimeingizwa
-- Tests 27 zinapita
+- Cadres 3 (Nurse, Clinical Officer, Assistant Medical Officer), ada 2026 (kiingilio 20,000, ada ya mwaka 50,000), email na P.O. Box ya TANPA: zinaingizwa kwa data migration
+- Kitufe cha kuona/kuficha password kwenye fomu zote za password (site.js)
+- Tests 29 zinapita
 
 Inaendelea:
-- Kujaza maudhui halisi kupitia admin (ada, cadres, about/historia, objectives, viongozi, mawasiliano, Lipa/bank)
+- Ada ya kitambulisho TZS 25,000 (inasubiri majibu ya mteja: mara moja au kila mwaka, na uhusiano na ada ya mwaka)
+- Historia, mikutano 1–5, wanachama waanzilishi 17 na organogram kwenye About (nyaraka zimepokelewa; vision/mission ya PDF inatofautiana na iliyopo, inasubiri uamuzi)
+- Kujaza kupitia admin: viongozi (majina/picha), simu, namba ya Lipa/bank
 
 ## 🐛 Bugs zinazojulikana
 - Hakuna kinachojulikana kwa sasa.
 - AzamPay haijajaribiwa dhidi ya akaunti halisi (inahitaji sandbox kwanza).
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
-1. TANPA kujaza kwenye admin: ada ya mwaka, cadres, mawasiliano, namba ya Lipa/bank
+1. Ada ya kitambulisho 25,000 (baada ya majibu) na maudhui ya About kutoka nyaraka rasmi
+1b. TANPA kujaza kwenye admin: simu, namba ya Lipa/bank, viongozi
 2. About/historia, objectives na viongozi (picha na vyeo)
 3. Akaunti ya AzamPay merchant → kujaribu sandbox → kuwasha live
 4. Email (SMTP) kwa password reset na risiti

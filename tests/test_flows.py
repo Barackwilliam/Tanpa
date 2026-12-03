@@ -43,7 +43,7 @@ class MembershipFlowTests(TestCase):
 
     def setUp(self):
         self.year = timezone.localdate().year
-        FeeSchedule.objects.create(year=self.year, entry_fee=20000, annual_fee=50000)
+        FeeSchedule.objects.update_or_create(year=self.year, defaults={"entry_fee": 20000, "annual_fee": 50000})
 
     def test_public_pages_render(self):
         for name in ["core:home", "core:about", "core:membership", "core:post_list", "core:gallery",
@@ -178,7 +178,7 @@ class MembershipFlowTests(TestCase):
 class EventAndCallbackTests(TestCase):
     def setUp(self):
         self.year = timezone.localdate().year
-        FeeSchedule.objects.create(year=self.year, entry_fee=20000, annual_fee=50000)
+        FeeSchedule.objects.update_or_create(year=self.year, defaults={"entry_fee": 20000, "annual_fee": 50000})
         today = timezone.localdate()
         self.event = Event.objects.create(
             title="5th Conference", venue="Morena", city="Dodoma", start_date=today + timedelta(days=30),
@@ -260,6 +260,9 @@ class ImportCommandTests(TestCase):
 class EmptyDataTests(TestCase):
     """Nothing invented: pages must render with an empty database."""
 
+    def setUp(self):
+        FeeSchedule.objects.all().delete()
+
     def test_pages_render_without_any_content(self):
         for name in ["core:home", "core:about", "core:membership", "core:post_list", "core:gallery",
                      "core:contact", "events:list", "members:register", "login"]:
@@ -306,7 +309,7 @@ class AdminLogoutTests(TestCase):
 class CardPageTests(TestCase):
     def setUp(self):
         self.year = timezone.localdate().year
-        FeeSchedule.objects.create(year=self.year, entry_fee=20000, annual_fee=50000)
+        FeeSchedule.objects.update_or_create(year=self.year, defaults={"entry_fee": 20000, "annual_fee": 50000})
 
     def test_states(self):
         m = make_member(photo=photo())
@@ -328,3 +331,20 @@ class CardPageTests(TestCase):
         resp = self.client.get(reverse("members:card"))
         self.assertEqual(resp.status_code, 302)
         self.assertIn(reverse("login"), resp.url)
+
+
+class OfficialDataTests(TestCase):
+    def test_migrations_add_cadres_fees_and_contacts(self):
+        from core.models import SiteSettings
+        self.assertEqual(
+            set(Cadre.objects.values_list("name", flat=True)) >= {"Nurse", "Clinical Officer", "Assistant Medical Officer"},
+            True,
+        )
+        fee = FeeSchedule.objects.get(year=2026)
+        self.assertEqual((fee.entry_fee, fee.annual_fee), (20000, 50000))
+        self.assertEqual(SiteSettings.load().email, "info.tanpahq@gmail.com")
+
+    def test_register_form_lists_cadres(self):
+        page = self.client.get(reverse("members:register"))
+        for name in ["Nurse", "Clinical Officer", "Assistant Medical Officer"]:
+            self.assertContains(page, f">{name}</option>")
