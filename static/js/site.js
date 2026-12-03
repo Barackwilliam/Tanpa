@@ -293,3 +293,11 @@
     tick(); setInterval(tick, 1000);
   });
 })();
+
+/* ---------- member portal: keep the active tab visible on phones ---------- */
+(function () {
+  var on = document.querySelector(".pt-nav a.on");
+  if (on && on.parentElement.scrollWidth > on.parentElement.clientWidth) {
+    on.parentElement.scrollLeft = on.offsetLeft - 12;
+  }
+})();

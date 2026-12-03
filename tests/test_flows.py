@@ -77,8 +77,8 @@ class MembershipFlowTests(TestCase):
 
         # active, but the annual fee is reminded and the ID card is locked until the card fee is paid
         portal = self.client.get(reverse("members:dashboard"))
-        self.assertContains(portal, f"Reminder: {self.year} annual subscription")
-        self.assertContains(portal, "Get your membership ID card")
+        self.assertContains(portal, f"{self.year} annual subscription")
+        self.assertContains(portal, "Get your ID card")
         self.assertRedirects(self.client.get(reverse("members:id_card")), reverse("members:card"))
         self.client.post(reverse("members:pay", args=["card"]))
         card_payment = Payment.objects.get(user=member.user, purpose="card")

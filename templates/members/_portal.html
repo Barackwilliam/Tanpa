@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load humanize %}
+{% comment %}Shared layout for every member portal page: compact member header, side navigation, page title.{% endcomment %}
+{% block body_class %}page-portal{% endblock %}
+{% block content %}
+{% with m=request.user.member n=request.resolver_match.url_name %}
+<section class="pt-head">
+  <div class="wrap pt-head-in">
+    <div class="pt-av">{% if m.photo %}<img src="{{ m.photo.url }}" alt="">{% else %}{{ m.first_name|slice:":1"|upper }}{{ m.last_name|slice:":1"|upper }}{% endif %}</div>
+    <div class="pt-who">
+      <span class="pt-kick">Member portal</span>
+      <h1>{{ m.display_name|default:m.full_name }}</h1>
+      <div class="pt-meta">
+        <span class="pt-st {{ m.status }}"><i></i>{{ m.status_label }}</span>
+        {% if m.membership_number %}<span class="mono">{{ m.membership_number }}</span>{% endif %}
+        {% if m.cadre_name %}<span>{{ m.cadre_name }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pt-body">
+  <div class="wrap pt-shell">
+    <nav class="pt-nav" aria-label="Member portal">
+      <a href="{% url 'members:dashboard' %}"{% if n == "dashboard" %} class="on" aria-current="page"{% endif %}>{% include "partials/icon.html" with name="grid" size=18 %}<span>Overview</span></a>
+      <a href="{% url 'members:card' %}"{% if n == "card" %} class="on" aria-current="page"{% endif %}>{% include "partials/icon.html" with name="card" size=18 %}<span>ID card</span></a>
+      <a href="{% url 'members:payments' %}"{% if n == "payments" %} class="on" aria-current="page"{% endif %}>{% include "partials/icon.html" with name="receipt" size=18 %}<span>Payments</span></a>
+      <a href="{% url 'members:profile' %}"{% if n == "profile" %} class="on" aria-current="page"{% endif %}>{% include "partials/icon.html" with name="user" size=18 %}<span>Profile</span></a>
+      <a href="{% url 'members:security' %}"{% if n == "security" %} class="on" aria-current="page"{% endif %}>{% include "partials/icon.html" with name="lock" size=18 %}<span>Login &amp; security</span></a>
+      <span class="pt-nav-sep" aria-hidden="true"></span>
+      <a class="pt-nav-x" href="{% url 'events:list' %}">{% include "partials/icon.html" with name="calendar" size=18 %}<span>Conferences</span></a>
+      <form class="pt-nav-x" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% include "partials/icon.html" with name="logout" size=18 %}<span>Log out</span></button></form>
+    </nav>
+
+    <div class="pt-main">
+      <header class="pt-title">
+        <div><h2>{% block pt_title %}{% endblock %}</h2>{% block pt_sub %}{% endblock %}</div>
+        {% block pt_actions %}{% endblock %}
+      </header>
+      {% block portal %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endwith %}
+{% endblock %}

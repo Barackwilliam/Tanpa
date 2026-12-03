@@ -113,8 +113,15 @@ def security(request):
 
 @member_required
 def payments(request):
+    from django.db.models import Count, Sum
+
+    qs = request.user.payments.select_related("event_registration__event")
+    paid = request.user.payments.filter(status="paid").aggregate(total=Sum("amount"), n=Count("id"))
     return render(request, "members/payments.html", {
-        "payments": request.user.payments.select_related("event_registration__event"),
+        "payments": qs,
+        "member": request.user.member,
+        "total_paid": paid["total"] or 0,
+        "paid_count": paid["n"],
     })
 
 

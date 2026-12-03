@@ -1,10 +1,9 @@
-{% extends "base.html" %}
+{% extends "members/_portal.html" %}
 {% block title %}Login & security · TANPA{% endblock %}
-{% block content %}
-{% include "core/page_head.html" with title="Login & security" subtitle="How you sign in, and your password." crumb="Portal" %}
-{% include "members/_tabs.html" %}
-<section class="section sec-page">
-  <div class="wrap sec-grid">
+{% block pt_title %}Login &amp; security{% endblock %}
+{% block pt_sub %}<p>How you sign in, and your password.</p>{% endblock %}
+{% block portal %}
+  <div class="sec-grid">
     <aside class="sec-side" data-reveal>
       <div class="sec-card">
         <span class="kicker">Sign-in details</span>
@@ -53,5 +52,4 @@
       </form>
     </div>
   </div>
-</section>
 {% endblock %}

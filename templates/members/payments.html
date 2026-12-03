@@ -1,22 +1,23 @@
-{% extends "base.html" %}{% load humanize %}
+{% extends "members/_portal.html" %}{% load humanize %}
 {% block title %}My payments · TANPA{% endblock %}
-{% block content %}
-{% include "core/page_head.html" with title="My payments" subtitle="Every payment you've made to TANPA, with printable receipts." crumb="Portal" %}
-{% include "members/_tabs.html" %}
-<section class="section" style="padding-top:70px">
-  <div class="wrap">
-    <div class="table-wrap stack">
-      <table class="table">
-        <thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Amount</th><th>Status</th><th></th></tr></thead>
-        <tbody>
-        {% for p in payments %}
-          <tr><td data-label="Date">{{ p.created|date:"j M Y" }}</td><td class="mono" data-label="Reference">{{ p.reference }}</td><td data-label="For">{{ p.description }}</td><td data-label="Amount"><b>TZS {{ p.amount|intcomma }}</b></td><td data-label="Status"><span class="pill {{ p.status }}">{{ p.get_status_display }}</span></td>
-          <td style="text-align:right">{% if p.status == "paid" %}<a class="btn btn-outline btn-sm" href="{% url 'payments:receipt' p.reference %}">Receipt</a>{% elif p.status == "pending" %}<a class="btn btn-primary btn-sm" href="{% url 'payments:checkout' p.reference %}">Pay</a>{% endif %}</td></tr>
-        {% empty %}<tr><td colspan="6"><div class="empty">{% include "partials/icon.html" with name="receipt" %}No payments yet.</div></td></tr>{% endfor %}
-        </tbody>
-      </table>
-    </div>
-    <p style="margin-top:24px"><a href="{% url 'members:dashboard' %}">← Back to my portal</a></p>
+{% block pt_title %}Payments{% endblock %}
+{% block pt_sub %}<p>Every payment you've made to TANPA, with printable receipts.</p>{% endblock %}
+{% block portal %}
+<div class="pt-stats pt-stats-2">
+  <div class="pt-stat"><span class="k">Total paid</span><b><small>TZS</small> {{ total_paid|intcomma }}</b><small>{{ paid_count }} payment{{ paid_count|pluralize }}</small></div>
+  <div class="pt-stat"><span class="k">Last payment</span>{% with p=payments.0 %}{% if p %}<b class="pt-stat-s">{{ p.created|date:"j M Y" }}</b><small>{{ p.description|truncatechars:38 }}</small>{% else %}<b class="muted">—</b><small>No payments yet</small>{% endif %}{% endwith %}</div>
+</div>
+
+<div class="pt-panel pt-flush">
+  {% for p in payments %}
+  <div class="pt-pay">
+    <span class="ic">{% include "partials/icon.html" with name="receipt" size=19 %}</span>
+    <div class="t"><b>{{ p.description }}</b><small>{{ p.created|date:"j M Y" }} · <span class="mono">{{ p.reference }}</span></small></div>
+    <div class="a"><b>TZS {{ p.amount|intcomma }}</b><span class="pill {{ p.status }}">{{ p.get_status_display }}</span></div>
+    <div class="x">{% if p.status == "paid" %}<a class="btn btn-outline btn-sm" href="{% url 'payments:receipt' p.reference %}">Receipt</a>{% elif p.status == "pending" %}<a class="btn btn-primary btn-sm" href="{% url 'payments:checkout' p.reference %}">Pay</a>{% endif %}</div>
   </div>
-</section>
+  {% empty %}
+  <div class="pt-empty-big">{% include "partials/icon.html" with name="receipt" size=28 %}<b>No payments yet</b><span>Your entry fee, subscriptions and ID card payments will appear here.</span></div>
+  {% endfor %}
+</div>
 {% endblock %}

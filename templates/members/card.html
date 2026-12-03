@@ -1,18 +1,9 @@
-{% extends "base.html" %}{% load static humanize %}
+{% extends "members/_portal.html" %}{% load static humanize %}
 {% block title %}My ID card · TANPA{% endblock %}
-{% block content %}
-<section class="phero grain" style="padding-bottom:60px">
-  <div class="hero-grid-bg"></div>
-  <div class="wrap">
-    <div class="crumbs"><a href="{% url 'members:dashboard' %}">My portal</a><span>/</span><span>ID card</span></div>
-    <h1 style="font-size:clamp(2rem,4.5vw,3.4rem)">My membership ID card</h1>
-    {% if member.membership_number %}<p class="sub mono" style="color:var(--y)">{{ member.membership_number }}</p>{% endif %}
-  </div>
-</section>
-{% include "members/_tabs.html" %}
-
-<section class="section" style="padding-top:56px;background:var(--mist)">
-  <div class="wrap">
+{% block pt_title %}ID card{% endblock %}
+{% block pt_sub %}<p>Your official card: front and back, with a QR code that confirms your status.</p>{% endblock %}
+{% block portal %}
+<div class="pt-panel pt-cardpage">
     {% with st=member.status %}
     {% if st == "pending" %}
       <div class="status-xl pending" style="max-width:820px;margin:0 auto">
@@ -54,6 +45,5 @@
       <p class="center small muted" style="margin-top:14px">PDF · bank-card size 85.6 × 54 mm · front and back</p>
     {% endif %}
     {% endwith %}
-  </div>
-</section>
+</div>
 {% endblock %}
