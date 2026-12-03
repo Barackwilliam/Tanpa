@@ -399,3 +399,4 @@ class SecurityPageTests(TestCase):
     def test_login_page_shows_tanpa_brand(self):
         r = self.client.get(reverse("login"))
         self.assertNotContains(r, "testserver</small>")
+        self.assertNotContains(r, "autofocus")  # phone keyboard must not pop up on open

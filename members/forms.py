@@ -17,7 +17,7 @@ def validate_photo(photo):
 class EmailLoginForm(AuthenticationForm):
     username = forms.CharField(
         label="Email or membership number",
-        widget=forms.TextInput(attrs={"autofocus": True, "autocomplete": "username"}),
+        widget=forms.TextInput(attrs={"autocomplete": "username"}),
     )
 
     def clean(self):
