@@ -34,7 +34,7 @@
         <a href="{% url 'members:card' %}"><span class="ic">{% include "partials/icon.html" with name="card" %}</span><span><b>Membership ID card</b><small>Access and download your official digital membership card.</small></span><span class="go">→</span></a>
       </div>
       <p class="mver-label">Membership verification</p>
-      <form class="mver" method="get" action="{% url 'members:verify_lookup' %}" role="search">
+      <form class="mver" method="get" action="{% url 'members:verify_lookup' %}#check" role="search">
         <label class="sr-only" for="hero-verify">Membership number to verify</label>
         <input id="hero-verify" name="number" placeholder="TANPA/{% now "Y" %}/0001" autocomplete="off" required>
         <button>Verify</button>

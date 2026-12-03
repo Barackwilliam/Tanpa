@@ -95,6 +95,9 @@ class MembershipFlowTests(TestCase):
         self.assertContains(page, "ACTIVE MEMBER")
         lookup = self.client.get(reverse("members:verify_lookup"), {"number": member.membership_number.lower()})
         self.assertRedirects(lookup, reverse("members:verify", args=[member.verification_token]))
+        _, yr, seq = member.membership_number.split("/")
+        loose = self.client.get(reverse("members:verify_lookup"), {"number": f"tanpa {yr} {int(seq)}"})
+        self.assertRedirects(loose, reverse("members:verify", args=[member.verification_token]))
 
     def test_login_with_membership_number(self):
         m = make_member()

@@ -260,14 +260,26 @@ def verify(request, token):
     return render(request, "members/verify.html", {"m": member, "year": year, "status": member.status_for(year)})
 
 
+def _lookup_loose(text):
+    """Accept the number typed loosely: 'tanpa 2026 1', '2026/0001', 'TANPA-2026-0001'."""
+    import re
+
+    m = re.search(r"(\d{4})\D+(\d{1,5})\s*$", text)
+    if not m:
+        return None
+    year, seq = m.group(1), int(m.group(2))
+    candidates = {f"TANPA/{year}/{seq:04d}", f"TANPA/{year}/{seq:03d}", f"TANPA/{year}/{seq}"}
+    return Member.objects.filter(membership_number__in=candidates).first()
+
+
 def verify_lookup(request):
     form = VerifyLookupForm(request.GET or None)
     not_found = False
     searched = ""
     if request.GET and form.is_valid():
-        number = form.cleaned_data["number"].strip().upper()
+        number = " ".join(form.cleaned_data["number"].split()).upper()
         searched = number
-        m = Member.objects.filter(membership_number__iexact=number).first()
+        m = Member.objects.filter(membership_number__iexact=number).first() or _lookup_loose(number)
         if m:
             return redirect("members:verify", token=m.verification_token)
         not_found = True
