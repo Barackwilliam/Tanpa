@@ -114,7 +114,7 @@ Imekamilika:
 - Kitufe cha kuona/kuficha password kwenye fomu zote za password (site.js)
 - Mtiririko wa malipo: kiingilio 20,000 → Active + namba; ada ya mwaka 50,000 (kikumbusho kwenye portal); kitambulisho 25,000 (mara moja) → ID card
 - Header: laptop = menu ya "editorial" (namba 01–06) yenye mega menu ya Membership (+ kadi ya mkutano ujao kutoka `next_event` context); simu = dock ya chini kama app (Home, Events, Verify, Portal, Menu) + menu ya skrini nzima (`partials/header.html`)
-- Home: maandishi mafupi (who we are = aya ya kwanza ya historia + takwimu 2018/17/4; ID card = feature chips 4); vision/mission zinaonekana About tu; maneno ya msisitizo kwa Instrument Serif italic
+- Home: maandishi mafupi (who we are = aya ya kwanza ya historia + takwimu 2018/17/4; ID card = feature chips 4); vision/mission zinaonekana About tu; vichwa (h1, h2) kwa Fraunces, maneno ya msisitizo kwa Instrument Serif italic
 - Portal ina tabs (Overview, ID card, Payments, Profile, Login & security); `/portal/security/` = kubadili password (meter + match), password haionyeshwi kamwe (imesimbwa)
 - Premium: page header mpya (logo watermark, ph-bar), Conferences featured + countdown, empty states (dot pattern), Add to calendar kwenye mkutano, fomu nyeupe, Join yenye rail ya muhtasari, ada kama "njia ya malipo" 01→02→03 (`core/_fees.html`, Home + Membership), status timeline, gallery hover, portal tiles
 - Tests 33 zinapita

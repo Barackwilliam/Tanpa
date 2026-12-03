@@ -1547,3 +1547,17 @@ h2{letter-spacing:-.035em}
   .monitor .msvc a{padding-top:12px;padding-bottom:12px}
   .hero .lead{font-size:1rem}
 }
+
+/* =====================================================================
+   Headline type: Fraunces for h1/h2 (client choice B);
+   accent words stay in Instrument Serif italic
+   ===================================================================== */
+:root{--f-serif:"Fraunces",Georgia,"Times New Roman",serif}
+h1,h2{font-family:var(--f-serif)!important;font-weight:600!important;letter-spacing:-.025em!important;line-height:1.04;font-optical-sizing:auto}
+h1 .grad-text,h1 .grad-text-dark,h2 .grad-text,h2 .grad-text-dark,.hero h1 .accent{font-size:1.06em;line-height:inherit;letter-spacing:-.01em}
+.hero h1{line-height:1}
+.phero h1{line-height:1}
+@media(max-width:700px){
+  .hero h1{font-size:clamp(2.4rem,10.5vw,3rem)}
+  .phero h1{font-size:clamp(2.2rem,9.5vw,2.8rem)}
+}
