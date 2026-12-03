@@ -26,10 +26,20 @@ class SiteSettings(models.Model):
     about_image = models.ImageField(upload_to="site/", blank=True)
     mission = models.TextField(blank=True)
     vision = models.TextField(blank=True)
-    objectives = models.TextField(blank=True, help_text="One objective per line.")
+    objectives = models.TextField("Strategic commitments", blank=True, help_text="One per line.")
     core_values = models.TextField(blank=True, help_text="One value per line.")
     benefits = models.TextField("Membership benefits", blank=True, help_text="One benefit per line.")
     founded_year = models.PositiveIntegerField(null=True, blank=True)
+    founding_members = models.TextField(blank=True, help_text="One name per line.")
+    founding_note = models.CharField(max_length=255, blank=True, help_text="Shown under the founders list.")
+    milestones = models.TextField(
+        "Conference timeline", blank=True,
+        help_text="One per line: Date | Event | Location  (e.g. April 2023 | 1st International Conference | Mwanza)",
+    )
+    governance = models.TextField(
+        "Governance structure", blank=True,
+        help_text="One per line: Level | Role | Duties. Same level = same row (1 = top).",
+    )
     registration_number = models.CharField("Registration number", max_length=80, blank=True)
     constitution = models.FileField("Constitution (PDF)", upload_to="site/", blank=True)
 
@@ -92,6 +102,41 @@ class SiteSettings(models.Model):
     @property
     def benefits_list(self):
         return self._lines(self.benefits)
+
+    @property
+    def founders_list(self):
+        return self._lines(self.founding_members)
+
+    @staticmethod
+    def _rows(text, n):
+        rows = []
+        for line in (text or "").splitlines():
+            parts = [p.strip() for p in line.split("|")]
+            if parts and parts[0]:
+                rows.append((parts + [""] * n)[:n])
+        return rows
+
+    @property
+    def milestones_list(self):
+        return [dict(zip(("date", "title", "place"), r)) for r in self._rows(self.milestones, 3)]
+
+    @property
+    def conferences_held(self):
+        """Timeline entries whose year is not in the future."""
+        import re
+
+        from django.utils import timezone
+
+        now = timezone.localdate().year
+        years = [re.findall(r"(\d{4})", m["date"]) for m in self.milestones_list]
+        return sum(1 for y in years if y and int(y[-1]) <= now)
+
+    @property
+    def governance_levels(self):
+        levels = {}
+        for level, role, duties in self._rows(self.governance, 3):
+            levels.setdefault(level, []).append({"role": role, "duties": duties})
+        return [levels[k] for k in sorted(levels, key=lambda k: int(k) if k.isdigit() else 99)]
 
     @property
     def has_social(self):

@@ -361,3 +361,17 @@ class OfficialDataTests(TestCase):
         page = self.client.get(reverse("members:register"))
         for name in ["Nurse", "Clinical Officer", "Assistant Medical Officer"]:
             self.assertContains(page, f">{name}</option>")
+
+
+class AboutProfileTests(TestCase):
+    def test_about_shows_official_profile(self):
+        page = self.client.get(reverse("core:about"))
+        for text in ["To become a leading professional association in Africa", "12th December 2018",
+                     "Julia Mahemba", "Jackson Mbegete", "Annual General Meeting (AGM)",
+                     "Assistant Publicity Secretary", "5th International Anaesthesia Scientific Conference and 5th AGM",
+                     "Professional Unity", "Strategic commitments"]:
+            self.assertContains(page, text)
+
+    def test_fifth_conference_is_upcoming(self):
+        e = Event.objects.get(slug="5th-international-anaesthesia-scientific-conference-agm")
+        self.assertEqual((e.start_date, e.city), (date(2027, 5, 5), "Dar es Salaam"))

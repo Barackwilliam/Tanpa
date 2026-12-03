@@ -40,7 +40,8 @@ class SiteSettingsAdmin(ModelAdmin):
     fieldsets = [
         ("Organisation", {"fields": ["name", "short_name", "tagline", "founded_year", "registration_number", "constitution"]}),
         ("Home page", {"fields": ["hero_title", "hero_subtitle", "hero_image"]}),
-        ("About TANPA", {"fields": ["about", "about_image", "mission", "vision", "objectives", "core_values", "benefits"]}),
+        ("About TANPA", {"fields": ["about", "about_image", "vision", "mission", "core_values", "objectives", "benefits"]}),
+        ("History & governance", {"fields": ["milestones", "founding_members", "founding_note", "governance"]}),
         ("Contacts", {"fields": ["phone", "email", "whatsapp", "address", "po_box", "office_hours", "map_embed_url"]}),
         ("Social media", {"fields": ["facebook", "instagram", "x_twitter", "youtube", "linkedin"]}),
         ("Manual payment details", {

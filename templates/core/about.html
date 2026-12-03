@@ -2,30 +2,37 @@
 {% block title %}About · {{ site.short_name }}{% endblock %}
 {% block content %}
 {% include "core/page_head.html" with title="About TANPA" subtitle=site.tagline crumb="About" %}
+
+{# ---------- History ---------- #}
 <section class="section">
   <div class="wrap about-grid" style="align-items:start">
     <div data-reveal="left">
-      <span class="kicker">Our story</span>
+      <span class="kicker">History &amp; background</span>
       <h2>{{ site.name }}</h2>
+      {% if site.founded_year or site.founders_list or site.milestones_list %}
+      <div class="facts-row">
+        {% if site.founded_year %}<div><b>{{ site.founded_year }}</b><span>Movement began</span></div>{% endif %}
+        {% if site.founders_list %}<div><b>{{ site.founders_list|length }}</b><span>Founding members</span></div>{% endif %}
+        {% if site.conferences_held %}<div><b>{{ site.conferences_held }}</b><span>Conferences held</span></div>{% endif %}
+      </div>
+      {% endif %}
       {% if site.about %}<div class="prose">{{ site.about|linebreaks }}</div>
       {% else %}<div class="coming" style="text-align:left;padding:34px">{% include "partials/icon.html" with name="book" %}<b style="color:var(--ink)">Our full story is being written.</b><p class="muted" style="margin:.4rem 0 0">The history of the association will be published here soon.</p></div>{% endif %}
-      {% if site.founded_year or site.registration_number %}<div class="pillars">
-        {% if site.founded_year %}<div class="pillar"><h4>Established</h4><p class="mono" style="font-size:1.4rem;color:var(--g-700)">{{ site.founded_year }}</p></div>{% endif %}
-        {% if site.registration_number %}<div class="pillar"><h4>Registration No.</h4><p class="mono">{{ site.registration_number }}</p></div>{% endif %}
-      </div>{% endif %}
+      {% if site.registration_number %}<p class="small muted">Registration No. <span class="mono">{{ site.registration_number }}</span></p>{% endif %}
       {% if site.constitution %}<a class="btn btn-outline" href="{{ site.constitution.url }}" target="_blank">{% include "partials/icon.html" with name="download" size=18 %} Read our constitution</a>{% endif %}
     </div>
-    <div class="photo-wrap" data-reveal="right">
+    <div class="photo-wrap about-sticky" data-reveal="right">
       <div class="badge-ring" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="circ2" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#circ2">Safe anaesthesia · Safer surgery · Safe anaesthesia · Safer surgery ·</textPath></text></svg><img src="{% static 'img/tanpa-logo-256.png' %}" alt=""></div>
       <div class="photo-frame"><img src="{% if site.about_image %}{{ site.about_image.url }}{% else %}{% static 'img/gallery/tanpa-08.jpg' %}{% endif %}" alt="TANPA leaders" loading="lazy"><div class="photo-caption"><small>TANPA</small>Serving patients across Tanzania</div></div>
     </div>
   </div>
 </section>
 
+{# ---------- Vision, mission, values, commitments ---------- #}
 {% if site.mission or site.vision or site.objectives_list or site.values_list %}
 <section class="section dark grain" id="purpose">
   <div class="wrap">
-    <div class="head center" data-reveal><span class="kicker light">Our purpose</span><h2>Vision, mission{% if site.objectives_list %}, objectives{% endif %} &amp; values</h2></div>
+    <div class="head center" data-reveal><span class="kicker light">Our purpose</span><h2>Vision, mission &amp; values</h2></div>
     {% if site.mission or site.vision %}
     <div class="vm-grid">
       {% if site.vision %}<article class="vm" data-reveal><span class="vm-ic">{% include "partials/icon.html" with name="heart" %}</span><small>Vision</small><p>{{ site.vision }}</p></article>{% endif %}
@@ -39,20 +46,75 @@
     </div>
     {% endif %}
     {% if site.objectives_list %}
-    <div class="values" data-reveal style="margin-top:28px">
-      <h3>Objectives</h3>
-      <ul class="ticks">{% for o in site.objectives_list %}<li>{{ o }}</li>{% endfor %}</ul>
+    <div class="values" data-reveal style="margin-top:36px">
+      <h3>Strategic commitments</h3>
+      <ul class="ticks commit">{% for o in site.objectives_list %}<li>{{ o }}</li>{% endfor %}</ul>
     </div>
     {% endif %}
   </div>
 </section>
 {% endif %}
 
-<section class="section" id="leadership">
+{# ---------- Conference timeline ---------- #}
+{% if site.milestones_list %}
+<section class="section" id="conferences">
+  <div class="wrap">
+    <div class="head" data-reveal><span class="kicker">Scientific conferences</span><h2>International Anaesthesia Scientific Conferences</h2></div>
+    <ol class="tl">
+      {% for m in site.milestones_list %}
+      <li class="tl-item{% if forloop.last %} next{% endif %}" data-reveal style="--d:{{ forloop.counter0 }}0ms">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <span class="tl-date">{{ m.date }}</span>
+        <b>{{ m.title }}</b>
+        {% if m.place %}<span class="tl-place">{% include "partials/icon.html" with name="pin" size=14 %} {{ m.place }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{# ---------- Founding members ---------- #}
+{% if site.founders_list %}
+<section class="section mist" id="founders">
+  <div class="wrap">
+    <div class="head" data-reveal><span class="kicker">Founding members</span><h2>The {{ site.founders_list|length }} founders</h2>{% if site.founding_note %}<p>{{ site.founding_note }}</p>{% endif %}</div>
+    <ol class="founders" data-reveal>
+      {% for f in site.founders_list %}<li><span>{{ forloop.counter|stringformat:"02d" }}</span>{{ f }}</li>{% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{# ---------- Governance ---------- #}
+{% if site.governance_levels %}
+<section class="section" id="governance">
+  <div class="wrap">
+    <div class="head center" data-reveal><span class="kicker">Governance</span><h2>Leadership &amp; accountability structure</h2></div>
+    <div class="org" data-reveal>
+      {% for level in site.governance_levels %}
+      <div class="org-row n{{ level|length }}{% if forloop.first %} top{% endif %}">
+        {% for p in level %}<div class="org-box"><b>{{ p.role }}</b>{% if p.duties %}<span>{{ p.duties }}</span>{% endif %}</div>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ---------- Leaders ---------- #}
+<section class="section mist" id="leadership">
   <div class="wrap">
     <div class="head center" data-reveal><span class="kicker">Leadership</span><h2>National executive committee</h2></div>
     {% if leaders %}<div class="leaders">{% for l in leaders %}{% include "core/_leader.html" %}{% endfor %}</div>
     {% else %}<div class="coming" data-reveal>{% include "partials/icon.html" with name="users" %}<b style="color:var(--ink)">Leadership profiles coming soon</b></div>{% endif %}
   </div>
 </section>
+
+{# ---------- Motto ---------- #}
+{% if site.tagline %}
+<section class="motto">
+  <div class="wrap"><span class="kicker light" style="justify-content:center">Our motto</span><p>{{ site.tagline }}</p></div>
+</section>
+{% endif %}
 {% endblock %}
