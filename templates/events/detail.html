@@ -3,7 +3,7 @@
 {% block description %}{{ event.summary|default:event.theme }}{% endblock %}
 {% block content %}
 <section class="hero grain" style="min-height:78svh">
-  <div class="hero-photo" style="background-image:url('{% if event.banner %}{{ event.banner.url }}{% else %}{% static 'img/gallery/tanpa-02.jpg' %}{% endif %}')"></div>
+  <div class="hero-photo" style="background-image:url('{% if event.banner %}{{ event.banner.url }}{% else %}{% static 'img/gallery/tanpa-02.webp' %}{% endif %}')"></div>
   <div class="hero-grid-bg"></div>
   <div class="wrap" style="grid-template-columns:1fr">
     <div>

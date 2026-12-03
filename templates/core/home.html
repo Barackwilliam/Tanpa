@@ -2,7 +2,7 @@
 {% block content %}
 {# ================= HERO ================= #}
 <section class="hero grain">
-  <div class="hero-photo" style="background-image:url('{% if site.hero_image %}{{ site.hero_image.url }}{% else %}{% static 'img/gallery/tanpa-02.jpg' %}{% endif %}')"></div>
+  <div class="hero-photo" style="background-image:url('{% if site.hero_image %}{{ site.hero_image.url }}{% else %}{% static 'img/gallery/tanpa-02.webp' %}{% endif %}')"></div>
   <div class="hero-grid-bg"></div>
   <svg class="hero-ecg" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true">
     {% include "partials/ecg_wide.html" %}
@@ -50,10 +50,10 @@
     <div class="photo-wrap" data-reveal="left">
       <div class="badge-ring" aria-hidden="true">
         <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#circ">Tanzania · Non Physician Anaesthetists · Tanzania · Non Physician Anaesthetists ·</textPath></text></svg>
-        <img src="{% static 'img/tanpa-logo-256.png' %}" alt="">
+        <img src="{% static 'img/tanpa-logo-256.webp' %}" alt="">
       </div>
       <div class="photo-frame">
-        <img src="{% if site.about_image %}{{ site.about_image.url }}{% else %}{% static 'img/gallery/tanpa-01.jpg' %}{% endif %}" alt="TANPA members" loading="lazy">
+        <img src="{% if site.about_image %}{{ site.about_image.url }}{% else %}{% static 'img/gallery/tanpa-01.webp' %}{% endif %}" alt="TANPA members" loading="lazy">
         <div class="photo-caption"><small>Our community</small>United for safer anaesthesia</div>
       </div>
       {% if site.founded_year %}<div class="float-chip"><div class="ic">{% include "partials/icon.html" with name="award" size=22 %}</div><div><b>{{ site.founded_year }}</b><span>Year established</span></div></div>
@@ -111,7 +111,7 @@
 <section class="section tight">
   <div class="wrap">
     <div class="event-spot" data-reveal="zoom">
-      <img src="{% if ev.banner %}{{ ev.banner.url }}{% else %}{% static 'img/gallery/tanpa-06.jpg' %}{% endif %}" alt="" loading="lazy">
+      <img src="{% if ev.banner %}{{ ev.banner.url }}{% else %}{% static 'img/gallery/tanpa-06.webp' %}{% endif %}" alt="" loading="lazy">
       <div class="inner">
         <div>
           <span class="kicker light">{% if ev == next_event %}Upcoming event{% else %}Recent event{% endif %}</span>

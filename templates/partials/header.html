@@ -2,7 +2,7 @@
 <header class="hdr" data-hdr>
   <div class="hdr-in">
     <a class="hdr-brand" href="{% url 'core:home' %}" aria-label="{{ site.short_name }} home">
-      <span class="hdr-badge"><img src="{% static 'img/tanpa-logo-256.png' %}" alt="" width="44" height="44"></span>
+      <span class="hdr-badge"><img src="{% static 'img/tanpa-logo-256.webp' %}" alt="" width="44" height="44"></span>
       <span class="hdr-wm"><b>{{ site.short_name }}</b><small>Non Physician Anaesthetists</small></span>
     </a>
 
@@ -26,7 +26,7 @@
             </div>
             {% if next_event %}
             <a class="mega-feat" href="{{ next_event.get_absolute_url }}">
-              <span class="mega-ph" style="background-image:url('{% if next_event.banner %}{{ next_event.banner.url }}{% else %}{% static 'img/gallery/tanpa-05.jpg' %}{% endif %}')"></span>
+              <span class="mega-ph" style="background-image:url('{% if next_event.banner %}{{ next_event.banner.url }}{% else %}{% static 'img/gallery/tanpa-05.webp' %}{% endif %}')"></span>
               <span class="mega-tx"><small>Next conference · {{ next_event_days }} day{{ next_event_days|pluralize }}</small><b>{{ next_event.title }}</b><span>{{ next_event.start_date|date:"j" }}–{{ next_event.end_date|date:"j M Y" }} · {{ next_event.city }}</span></span>
             </a>
             {% endif %}
@@ -63,7 +63,7 @@
 </nav>
 <div class="msheet" id="msheet" aria-hidden="true">
   <div class="msheet-top">
-    <a class="hdr-brand" href="{% url 'core:home' %}"><span class="hdr-badge"><img src="{% static 'img/tanpa-logo-256.png' %}" alt="" width="40" height="40"></span><span class="hdr-wm"><b>{{ site.short_name }}</b></span></a>
+    <a class="hdr-brand" href="{% url 'core:home' %}"><span class="hdr-badge"><img src="{% static 'img/tanpa-logo-256.webp' %}" alt="" width="40" height="40"></span><span class="hdr-wm"><b>{{ site.short_name }}</b></span></a>
     <button type="button" class="msheet-x" data-menu-close aria-label="Close menu">×</button>
   </div>
   {% if user.is_authenticated and user.member %}<a class="msheet-user" href="{% url 'members:dashboard' %}"><span class="hdr-av">{% if user.member.photo %}<img src="{{ user.member.photo.url }}" alt="">{% else %}{{ user.member.first_name|slice:":1" }}{{ user.member.last_name|slice:":1" }}{% endif %}</span><span><b>{{ user.member.first_name }} {{ user.member.last_name }}</b><small>{{ user.member.membership_number|default:user.member.status_label }}</small></span></a>{% endif %}

@@ -53,3 +53,26 @@ class SupabaseStorageTests(SimpleTestCase):
         with mock.patch.object(st.session, "delete") as delete:
             st.delete("a.jpg")
         self.assertEqual(delete.call_args[1]["json"], {"prefixes": ["a.jpg"]})
+
+
+class ImageShrinkTests(SimpleTestCase):
+    def test_big_upload_is_resized(self):
+        import io
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        from core.images import shrink
+
+        buf = io.BytesIO()
+        Image.new("RGB", (4000, 3000), (10, 140, 60)).save(buf, "JPEG", quality=98)
+        small = shrink(SimpleUploadedFile("big.jpg", buf.getvalue(), "image/jpeg"), 1920)
+        self.assertEqual(Image.open(small).size, (1920, 1440))
+
+    def test_small_upload_is_kept(self):
+        import io
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        from core.images import shrink
+
+        buf = io.BytesIO()
+        Image.new("RGB", (400, 300)).save(buf, "JPEG")
+        self.assertIsNone(shrink(SimpleUploadedFile("s.jpg", buf.getvalue(), "image/jpeg"), 1920))

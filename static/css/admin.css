@@ -174,3 +174,8 @@ html.dark{--tp-card:#111a15;--tp-line:#1f2b24;--tp-ink:#eef5f0;--tp-mute:#8d9a92
 .tp-form label{display:block;font-size:12px;font-weight:700;color:var(--tp-mute);margin-bottom:5px}
 .tp-form input,.tp-form select,.tp-form textarea{width:100%;border:1px solid var(--tp-line);background:var(--tp-soft);color:var(--tp-ink);border-radius:10px;padding:9px 12px;font-size:13px}
 .tp-form .err{color:var(--tp-r);font-size:12px;margin-top:4px}
+
+/* busy buttons (busy.js) */
+.is-busy{pointer-events:none;cursor:progress;opacity:.8}
+.busy-spin{display:inline-block;flex:none;width:14px;height:14px;margin-left:6px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:busy-spin .7s linear infinite;vertical-align:-2px}
+@keyframes busy-spin{to{transform:rotate(360deg)}}

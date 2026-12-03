@@ -41,13 +41,21 @@ def _admin_ctx(request, **extra):
     return {**admin.site.each_context(request), **extra}
 
 
+def _per_request(request, key, fn):
+    """Unfold renders the sidebar more than once per page; count once per request."""
+    store = request.__dict__.setdefault("_tp_badges", {})
+    if key not in store:
+        store[key] = fn()
+    return store[key]
+
+
 def awaiting_badge(request):
-    n = Payment.objects.filter(status=Payment.Status.AWAITING_CONFIRMATION).count()
+    n = _per_request(request, "awaiting", lambda: Payment.objects.filter(status=Payment.Status.AWAITING_CONFIRMATION).count())
     return str(n) if n else ""
 
 
 def unread_badge(request):
-    n = ContactMessage.objects.filter(is_handled=False).count()
+    n = _per_request(request, "unread", lambda: ContactMessage.objects.filter(is_handled=False).count())
     return str(n) if n else ""
 
 

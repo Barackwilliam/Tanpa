@@ -285,7 +285,8 @@ UNFOLD = {
     "SHOW_BACK_BUTTON": True,
     "DASHBOARD_CALLBACK": "dashboard.views.admin_dashboard_callback",
     "STYLES": [lambda request: static("css/admin.css")],
-    "LOGIN": {"image": lambda request: static("img/gallery/tanpa-02.jpg")},
+    "SCRIPTS": [lambda request: static("js/busy.js")],
+    "LOGIN": {"image": lambda request: static("img/gallery/tanpa-02.webp")},
     "COLORS": {
         "primary": {
             "50": "#ecfbf1", "100": "#d0f5dd", "200": "#a4eabf", "300": "#6dd898",

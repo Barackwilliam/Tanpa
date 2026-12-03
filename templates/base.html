@@ -33,7 +33,7 @@
   <div class="wrap">
     <div class="f-top">
       <div class="f-brand">
-        <a class="brand" href="{% url 'core:home' %}"><img src="{% static 'img/tanpa-logo-256.png' %}" alt="" width="52" height="52"><span><b>{{ site.short_name }}</b><small>{{ site.name }}</small></span></a>
+        <a class="brand" href="{% url 'core:home' %}"><img src="{% static 'img/tanpa-logo-256.webp' %}" alt="" width="52" height="52"><span><b>{{ site.short_name }}</b><small>{{ site.name }}</small></span></a>
         {% if site.tagline %}<p style="margin-top:1.4rem;max-width:26em">{{ site.tagline }}</p>{% endif %}
         {% if site.has_social %}<div class="social">
           {% if site.facebook %}<a href="{{ site.facebook }}" aria-label="Facebook" target="_blank" rel="noopener">{% include "partials/icon.html" with name="facebook" size=18 %}</a>{% endif %}
@@ -83,6 +83,8 @@
 </footer>
 {% endblock %}
 <script src="{% static 'js/site.js' %}" defer></script>
+<script src="{% static 'js/busy.js' %}" defer></script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin/*"}},{"not":{"href_matches":"/*logout*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"href_matches":"/portal/card/*"}},{"not":{"selector_matches":"[data-no-prefetch], [download]"}}]},"eagerness":"moderate"}]}</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -117,7 +117,9 @@ Imekamilika:
 - Home: maandishi mafupi (who we are = aya ya kwanza ya historia + takwimu 2018/17/4; ID card = feature chips 4); vision/mission zinaonekana About tu; vichwa (h1, h2) kwa Fraunces, maneno ya msisitizo kwa Instrument Serif italic
 - Portal ina tabs (Overview, ID card, Payments, Profile, Login & security); `/portal/security/` = kubadili password (meter + match), password haionyeshwi kamwe (imesimbwa)
 - Premium: page header mpya (logo watermark, ph-bar), Conferences featured + countdown, empty states (dot pattern), Add to calendar kwenye mkutano, fomu nyeupe, Join yenye rail ya muhtasari, ada kama "njia ya malipo" 01→02→03 (`core/_fees.html`, Home + Membership), status timeline, gallery hover, portal tiles
-- Tests 33 zinapita
+- Kasi: context ya site (SiteSettings + mkutano ujao) ina cache ya 30s (inafutwa ikihifadhiwa), badges za admin mara moja kwa request, picha za static ni WebP, picha mpya za admin zinapunguzwa zenyewe (`core/images.py`, max 1920px / 900px picha za mtu), prefetch ya kurasa kwa speculation rules
+- Vitufe: `static/js/busy.js` (website + admin) huonyesha spinner na kuzuia kubonyeza mara 2
+- Tests 35 zinapita
 
 Inaendelea:
 - Premium redesign: kurasa zote zimepandishwa kwenye branch; inasubiri mteja aone na aseme "sukuma"
@@ -134,4 +136,4 @@ Inaendelea:
 5. Domain `tanpa.co.tz` kwenye Render, kisha `SITE_URL=https://tanpa.co.tz`; Render plan Starter ikienda live
 6. Hiari: sahihi ya Katibu/Mwenyekiti kwenye kadi; Mr/Ms/Dr kwenye jina la kadi (kusubiri uamuzi)
 
-_Ilisasishwa mwisho: 2026-12-03_
+_Ilisasishwa mwisho: 2026-12-04_

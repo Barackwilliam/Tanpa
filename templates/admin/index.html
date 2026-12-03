@@ -5,7 +5,7 @@
 {% block content %}
 <div class="tp">
   <section class="tp-hero">
-    <img class="logo" src="{% static 'img/tanpa-logo.png' %}" alt="">
+    <img class="logo" src="{% static 'img/tanpa-logo-512.webp' %}" alt="">
     <svg class="ecg" viewBox="0 0 1200 46" preserveAspectRatio="none"><path d="M0 30 H260 l14 -18 l12 30 l10 -40 l12 40 l10 -12 H620 l14 -18 l12 30 l10 -40 l12 40 l10 -12 H1200"/></svg>
     <form class="tp-year" method="get"><select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form>
     <small><span class="ms" style="font-size:16px">monitor_heart</span> TANPA control centre · {% now "l, j F Y" %}</small>

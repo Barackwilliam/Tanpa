@@ -22,9 +22,6 @@ def home(request):
         "leaders": Leader.objects.filter(is_active=True)[:4],
         "partners": Partner.objects.all(),
         "member_count": Member.objects.filter(entry_fee_paid=True).count(),
-        "active_count": Member.objects.active().count(),
-        "event_count": Event.objects.filter(is_published=True).count(),
-        "region_count": Member.objects.filter(entry_fee_paid=True).values("region").distinct().count(),
         "fees": FeeSchedule.for_year(),
         **sample_card_context(),
     })

@@ -411,7 +411,7 @@ p{margin:0 0 1em}
 /* ---------- verify widget ---------- */
 .verify-band{position:relative;border-radius:var(--r-xl);padding:56px;overflow:hidden;background:radial-gradient(600px 300px at 100% 0,rgba(34,211,238,.25),transparent 60%),radial-gradient(500px 300px at 0 100%,rgba(255,214,10,.2),transparent 60%),var(--g-900);color:#c7dacd;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;isolation:isolate}
 .verify-band h2{color:#fff}
-.verify-band::after{content:"";position:absolute;right:-80px;bottom:-80px;width:320px;height:320px;z-index:-1;background:url("../img/tanpa-logo.png") center/contain no-repeat;opacity:.06;filter:grayscale(1) brightness(3)}
+.verify-band::after{content:"";position:absolute;right:-80px;bottom:-80px;width:320px;height:320px;z-index:-1;background:url("../img/tanpa-logo-512.webp") center/contain no-repeat;opacity:.06;filter:grayscale(1) brightness(3)}
 .vform{display:flex;gap:10px;padding:8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
 .vform input{flex:1;min-width:0;background:transparent;border:0;color:#fff;font-family:var(--f-mono);font-size:1rem;padding:0 16px;letter-spacing:.04em}
 .vform input::placeholder{color:#7f9f8b}
@@ -730,7 +730,7 @@ h1,h2,h3{overflow-wrap:break-word}
 
 /* calmer, more professional surfaces */
 .cta-xl{background:var(--g-700)}
-.cta-xl::after{content:"";position:absolute;right:-40px;bottom:-60px;width:260px;height:260px;background:url("../img/tanpa-logo.png") center/contain no-repeat;opacity:.08;filter:grayscale(1) brightness(3);z-index:-1}
+.cta-xl::after{content:"";position:absolute;right:-40px;bottom:-60px;width:260px;height:260px;background:url("../img/tanpa-logo-512.webp") center/contain no-repeat;opacity:.08;filter:grayscale(1) brightness(3);z-index:-1}
 .btn-yellow,.btn-primary{box-shadow:none}
 .btn-yellow:hover,.btn-primary:hover{box-shadow:0 10px 22px -14px rgba(0,0,0,.45)}
 .footer{padding-bottom:0}
@@ -1561,3 +1561,11 @@ h1 .grad-text,h1 .grad-text-dark,h2 .grad-text,h2 .grad-text-dark,.hero h1 .acce
   .hero h1{font-size:clamp(2.4rem,10.5vw,3rem)}
   .phero h1{font-size:clamp(2.2rem,9.5vw,2.8rem)}
 }
+
+/* ===== Busy buttons (busy.js): spinner while the next page loads ===== */
+.is-busy{pointer-events:none;cursor:progress}
+.is-busy,.is-busy:disabled,.btn.is-busy:disabled{opacity:1}
+.is-busy>svg{display:none}
+.busy-spin{display:inline-block;flex:none;width:1em;height:1em;margin-left:.15em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:busy-spin .7s linear infinite;vertical-align:-.15em}
+@keyframes busy-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.busy-spin{animation-duration:1.6s}}
