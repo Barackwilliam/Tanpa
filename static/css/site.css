@@ -1260,3 +1260,64 @@ h1,h2,h3{overflow-wrap:break-word}
 /* auth pages: footer keeps its light-on-dark brand */
 .page-light .footer .brand b{color:#fff}
 .page-light .footer .brand small{color:#7f9f8b}
+
+/* ---------- Premium layer 2: forms, join, membership, gallery, portal ---------- */
+/* forms: white fields with a crisp border */
+.field label{font-weight:600;font-size:.85rem;letter-spacing:.005em}
+.field input:not([type=checkbox]):not([type=radio]):not([type=file]),.field select,.field textarea{background-color:#fff;border:1px solid #d9e3dc;border-radius:12px;padding:.92rem 1rem;box-shadow:0 1px 2px rgba(3,42,19,.04)}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:#b9cbbf}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g-600);box-shadow:0 0 0 4px rgba(10,143,60,.12)}
+.field.check{background:#fff;border:1px solid #d9e3dc}
+.field input[type=file]{background:#fff;border:1.5px dashed #c6d6cb}
+.card{box-shadow:0 1px 2px rgba(3,42,19,.04),0 24px 48px -32px rgba(3,42,19,.25)}
+.table-wrap{border-radius:var(--r-lg);border:1px solid var(--line);background:#fff;overflow:hidden}
+.table th{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* join: form + summary rail */
+.join-page{background:var(--mist);padding-top:64px}
+.join-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.join-grid .wizard{max-width:none;margin:0;padding:clamp(24px,3.4vw,44px)}
+.join-side{position:sticky;top:110px;display:grid;gap:18px}
+.js-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:28px}
+.js-card .kicker{margin-bottom:.9rem}
+.js-dark{background:var(--g-950);border-color:var(--g-950);color:#c7dacd}
+.js-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.js-list li{display:flex;gap:12px;align-items:flex-start;font-size:.94rem;line-height:1.45}
+.js-list svg{flex:none;color:var(--g-300);margin-top:1px}
+.js-fees{margin:0}
+.js-fees div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.js-fees div:first-child{border-top:0;padding-top:0}
+.js-fees dt{color:var(--body);font-size:.92rem}
+.js-fees dt small{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-left:4px}
+.js-fees dd{margin:0;font-weight:700;color:var(--ink);white-space:nowrap}
+.js-help{margin:0 4px}
+@media(max-width:960px){.join-grid{grid-template-columns:1fr}.join-side{position:static}}
+
+/* membership: numbered fee cards + status flow */
+.fee{transition:transform .45s var(--ease),box-shadow .45s var(--ease);padding:34px 32px 30px}
+.fee:hover{transform:translateY(-6px);box-shadow:var(--sh-2)}
+.fee-n{position:absolute;top:22px;right:26px;font-family:var(--f-display);font-size:3.2rem;line-height:1;font-weight:700;color:transparent;-webkit-text-stroke:1px #cfdcd3;letter-spacing:-.04em}
+.fee.hot .fee-n{-webkit-text-stroke-color:rgba(255,214,10,.45)}
+.fee b{font-size:clamp(2.4rem,3.4vw,3rem);margin:.9rem 0 .35rem}
+.st-flow{position:relative;display:grid;gap:14px;margin-top:1.5rem;padding-left:30px}
+.st-flow::before{content:"";position:absolute;left:9px;top:28px;bottom:28px;width:2px;background:var(--g-100)}
+.st-flow .card{position:relative;box-shadow:none}
+.st-flow .card::before{content:"";position:absolute;left:-27px;top:30px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--g-500)}
+.st-flow .card:first-child::before{border-color:var(--amber)}
+.st-flow .card:last-child::before{border-color:var(--y);background:var(--g-900)}
+
+/* gallery */
+.g-count{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.masonry figure{border-radius:18px}
+.masonry figcaption{background:rgba(2,22,10,.82)}
+.g-zoom{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:var(--g-800);opacity:0;transform:scale(.8);transition:.35s var(--ease)}
+.masonry figure:hover .g-zoom{opacity:1;transform:none}
+
+/* portal quick links */
+.qa{transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+.qa:hover{border-color:var(--g-100)}
+.qa .ic{background:var(--g-900)!important;color:var(--g-300)!important}
+.status-xl{box-shadow:0 1px 2px rgba(3,42,19,.04),0 30px 60px -34px rgba(3,42,19,.35)}
+.coming,.ev-list .coming{padding-bottom:100px!important}
+.coming[style*="text-align:left"] svg{margin-left:0}
+.coming[style*="text-align:left"] p{margin-left:0!important}

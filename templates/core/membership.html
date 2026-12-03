@@ -14,9 +14,9 @@
     <div class="head center" data-reveal><span class="kicker">Fees{% if fees %} {{ fees.year }}{% endif %}</span><h2>What it costs</h2></div>
     {% if fees %}
     <div class="fees">
-      <div class="fee" data-reveal><small>Entry fee · once</small><b><sup>TZS</sup>{{ fees.entry_fee|intcomma }}</b><p class="muted" style="margin:0">Kiingilio</p></div>
-      <div class="fee" data-reveal style="--d:.08s"><small>Annual subscription</small><b><sup>TZS</sup>{{ fees.annual_fee|intcomma }}</b><p class="muted" style="margin:0">Ada ya mwaka</p></div>
-      <div class="fee hot" data-reveal style="--d:.16s"><small style="color:var(--y)">Membership ID card</small><b><sup>TZS</sup>{{ fees.card_fee|intcomma }}</b><p style="margin:0">One-time payment to unlock your digital ID card</p></div>
+      <div class="fee" data-reveal><span class="fee-n">01</span><small>Entry fee · once</small><b><sup>TZS</sup>{{ fees.entry_fee|intcomma }}</b><p class="muted" style="margin:0">Kiingilio</p></div>
+      <div class="fee" data-reveal style="--d:.08s"><span class="fee-n">02</span><small>Annual subscription</small><b><sup>TZS</sup>{{ fees.annual_fee|intcomma }}</b><p class="muted" style="margin:0">Ada ya mwaka</p></div>
+      <div class="fee hot" data-reveal style="--d:.16s"><span class="fee-n">03</span><small style="color:var(--y)">Membership ID card</small><b><sup>TZS</sup>{{ fees.card_fee|intcomma }}</b><p style="margin:0">One-time payment to unlock your digital ID card</p></div>
     </div>
     {% else %}
     <div class="tba" style="max-width:640px;margin:0 auto" data-reveal><div class="ic">{% include "partials/icon.html" with name="clock" %}</div><div><b style="color:var(--ink)">Fees will be announced soon.</b><br><span class="muted">Create your account now and pay as soon as fees are published.</span></div></div>
@@ -29,7 +29,7 @@
     <div data-reveal="left">
       <span class="kicker">Status explained</span>
       <h2>Membership status</h2>
-      <div style="display:grid;gap:14px;margin-top:1.5rem">
+      <div class="st-flow">
         <div class="card flat"><span class="pill pending">Pending</span><p style="margin:.8rem 0 0">Account created; the entry fee hasn't been paid yet.</p></div>
         <div class="card flat"><span class="pill active">Active member</span><p style="margin:.8rem 0 0">Entry fee paid. Receives a membership number and the member rate at conferences. The portal reminds you when the annual subscription is due.</p></div>
         <div class="card flat"><span class="pill confirmed">ID card unlocked</span><p style="margin:.8rem 0 0">Active member who has paid the one-time ID card fee and can download the official digital card.</p></div>

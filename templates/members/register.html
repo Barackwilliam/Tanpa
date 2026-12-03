@@ -2,8 +2,9 @@
 {% block title %}Join TANPA{% endblock %}
 {% block content %}
 {% include "core/page_head.html" with title="Become a member" subtitle="Four quick steps. Your account is created at the end, then you'll pay to activate your membership." crumb="Join" %}
-<section class="section" style="padding-top:70px;background:var(--mist)">
-  <form class="wizard card" method="post" enctype="multipart/form-data" novalidate data-wizard style="padding:40px">
+<section class="section join-page">
+  <div class="wrap join-grid">
+  <form class="wizard card" method="post" enctype="multipart/form-data" novalidate data-wizard>
     {% csrf_token %}
     <div class="steps-bar" role="tablist">
       <button type="button"><i></i><span>STEP 01</span>Account</button>
@@ -68,5 +69,28 @@
       </div>
     </div>
   </form>
+  <aside class="join-side" data-reveal>
+    <div class="js-card js-dark">
+      <span class="kicker light">Have ready</span>
+      <ul class="js-list">
+        <li>{% include "partials/icon.html" with name="mail" size=18 %}<span>An email address you use</span></li>
+        <li>{% include "partials/icon.html" with name="user" size=18 %}<span>Your name as it should appear on your ID card</span></li>
+        <li>{% include "partials/icon.html" with name="award" size=18 %}<span>Your cadre and workplace</span></li>
+        <li>{% include "partials/icon.html" with name="image" size=18 %}<span>A clear passport photograph</span></li>
+      </ul>
+    </div>
+    {% if fees %}
+    <div class="js-card">
+      <span class="kicker">Fees {{ fees.year }}</span>
+      <dl class="js-fees">
+        <div><dt>Entry fee <small>once</small></dt><dd>TZS {{ fees.entry_fee|intcomma }}</dd></div>
+        <div><dt>Annual subscription</dt><dd>TZS {{ fees.annual_fee|intcomma }}</dd></div>
+        <div><dt>ID card <small>once</small></dt><dd>TZS {{ fees.card_fee|intcomma }}</dd></div>
+      </dl>
+    </div>
+    {% endif %}
+    {% if site.email %}<p class="small muted js-help">Need help? <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>{% endif %}
+  </aside>
+  </div>
 </section>
 {% endblock %}

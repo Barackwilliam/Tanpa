@@ -114,11 +114,11 @@ Imekamilika:
 - Kitufe cha kuona/kuficha password kwenye fomu zote za password (site.js)
 - Mtiririko wa malipo: kiingilio 20,000 → Active + namba; ada ya mwaka 50,000 (kikumbusho kwenye portal); kitambulisho 25,000 (mara moja) → ID card
 - Portal ina tabs (Overview, ID card, Payments, Profile, Login & security); `/portal/security/` = kubadili password (meter + match), password haionyeshwi kamwe (imesimbwa)
-- Premium (awamu 1): page header mpya (logo watermark, ph-bar), Conferences yenye featured + countdown, empty states za "monitor"
+- Premium: page header mpya (logo watermark, ph-bar), Conferences featured + countdown, empty states za "monitor", fomu nyeupe, Join yenye rail ya muhtasari, ada zenye namba, status timeline, gallery hover, portal tiles
 - Tests 33 zinapita
 
 Inaendelea:
-- Premium redesign: awamu 1 inasubiri mteja aidhinishe kabla ya kurasa zingine (Home, About, Membership, Gallery, Contact, Verify, Join, portal)
+- Premium redesign: kurasa zote zimepandishwa kwenye branch; inasubiri mteja aone na aseme "sukuma"
 - Kujaza kupitia admin: viongozi (majina/picha), simu, namba ya Lipa/bank
 
 ## 🐛 Bugs zinazojulikana

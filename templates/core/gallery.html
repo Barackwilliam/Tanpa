@@ -4,15 +4,16 @@
 {% include "core/page_head.html" with title="Gallery" subtitle="Conferences, meetings and the people behind safe anaesthesia in Tanzania." %}
 <section class="section">
   <div class="wrap">
+    {% if images %}<p class="g-count mono">{{ images|length }} photo{{ images|length|pluralize }}{% if album %} · {{ album }}{% endif %}</p>{% endif %}
     {% if albums %}<div class="chips">
       <a class="chip {% if not album %}on{% endif %}" href="{% url 'core:gallery' %}">All photos</a>
       {% for a in albums %}<a class="chip {% if a == album %}on{% endif %}" href="?album={{ a|urlencode }}">{{ a }}</a>{% endfor %}
     </div>{% endif %}
     {% if images %}
     <div class="masonry">
-      {% for g in images %}<figure data-reveal data-lightbox="{{ g.image.url }}" data-caption="{{ g.caption }}"><img src="{{ g.image.url }}" alt="{{ g.caption }}" loading="lazy">{% if g.caption %}<figcaption>{{ g.caption }}</figcaption>{% endif %}</figure>{% endfor %}
+      {% for g in images %}<figure data-reveal data-lightbox="{{ g.image.url }}" data-caption="{{ g.caption }}"><img src="{{ g.image.url }}" alt="{{ g.caption }}" loading="lazy"><span class="g-zoom" aria-hidden="true">{% include "partials/icon.html" with name="search" size=18 %}</span>{% if g.caption %}<figcaption>{{ g.caption }}</figcaption>{% endif %}</figure>{% endfor %}
     </div>
-    {% else %}<div class="coming">{% include "partials/icon.html" with name="image" %}<b style="color:var(--ink)">Photos coming soon</b></div>{% endif %}
+    {% else %}<div class="coming">{% include "partials/icon.html" with name="image" %}<b>Photos coming soon</b><p>Pictures from conferences and meetings will appear here.</p></div>{% endif %}
   </div>
 </section>
 <div class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer"><button class="lb-close" aria-label="Close">×</button><button class="lb-prev" aria-label="Previous">‹</button><img alt=""><button class="lb-next" aria-label="Next">›</button><p></p></div>
