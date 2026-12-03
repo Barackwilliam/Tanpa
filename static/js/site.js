@@ -6,7 +6,7 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* nav state + reading progress */
-  var shell = d.querySelector(".nav-shell"), bar = d.querySelector(".progress-bar");
+  var shell = d.querySelector("[data-hdr]"), bar = d.querySelector(".progress-bar");
   function onScroll() {
     var y = window.scrollY;
     if (shell) shell.classList.toggle("scrolled", y > 40);
@@ -18,14 +18,31 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  var burger = d.querySelector("[data-burger]");
-  if (burger) burger.addEventListener("click", function () {
-    var open = d.body.classList.toggle("nav-open");
-    burger.setAttribute("aria-expanded", open);
+  /* mega menu: hover on desktop, click/keyboard for touch */
+  d.querySelectorAll("[data-mega]").forEach(function (item) {
+    var btn = item.querySelector("[data-mega-btn]"), t;
+    function set(open) { item.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); }
+    item.addEventListener("mouseenter", function () { clearTimeout(t); set(true); });
+    item.addEventListener("mouseleave", function () { t = setTimeout(function () { set(false); }, 120); });
+    item.addEventListener("focusin", function () { set(true); });
+    item.addEventListener("focusout", function (e) { if (!item.contains(e.relatedTarget)) set(false); });
+    btn.addEventListener("click", function (e) {
+      if (window.matchMedia("(hover: none)").matches && !item.classList.contains("open")) { e.preventDefault(); set(true); }
+    });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
   });
-  d.querySelectorAll(".nav-links a").forEach(function (a) {
-    a.addEventListener("click", function () { d.body.classList.remove("nav-open"); });
-  });
+
+  /* phone: full-screen menu from the dock */
+  var sheet = d.getElementById("msheet"), menuBtn = d.querySelector("[data-menu]");
+  function sheetOpen(open) {
+    if (!sheet) return;
+    d.body.classList.toggle("menu-open", open);
+    sheet.setAttribute("aria-hidden", !open);
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", open);
+  }
+  if (menuBtn) menuBtn.addEventListener("click", function () { sheetOpen(!d.body.classList.contains("menu-open")); });
+  d.querySelectorAll("[data-menu-close], .msheet a").forEach(function (el) { el.addEventListener("click", function () { sheetOpen(false); }); });
+  d.addEventListener("keydown", function (e) { if (e.key === "Escape") sheetOpen(false); });
 
   /* toasts */
   d.querySelectorAll(".toast").forEach(function (t, i) {

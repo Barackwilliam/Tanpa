@@ -1,0 +1,94 @@
+{% load static %}{% with path=request.path %}
+<header class="hdr" data-hdr>
+  <div class="hdr-in">
+    <a class="hdr-brand" href="{% url 'core:home' %}" aria-label="{{ site.short_name }} home">
+      <span class="hdr-badge"><img src="{% static 'img/tanpa-logo-256.png' %}" alt="" width="44" height="44"></span>
+      <span class="hdr-wm"><b>{{ site.short_name }}</b><small>Non Physician Anaesthetists</small></span>
+    </a>
+
+    <nav class="hdr-links" aria-label="Main">
+      <a class="hdr-a{% if "/about" in path %} on{% endif %}" href="{% url 'core:about' %}"><small>01</small>About</a>
+      <div class="hdr-item has-mega" data-mega>
+        <a class="hdr-a{% if "/membership" in path or "/join" in path or "/verify" in path %} on{% endif %}" href="{% url 'core:membership' %}" aria-haspopup="true" aria-expanded="false" data-mega-btn><small>02</small>Membership<svg class="hdr-car" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+        <div class="mega" role="menu">
+          <div class="mega-in">
+            <div class="mega-col">
+              <h6>Membership</h6>
+              <a class="mega-i" href="{% url 'members:register' %}"><span class="mega-ic">{% include "partials/icon.html" with name="user" size=18 %}</span><span><b>Become a member</b><small>Register online in four steps</small></span></a>
+              <a class="mega-i" href="{% url 'core:membership' %}#fees"><span class="mega-ic">{% include "partials/icon.html" with name="pay" size=18 %}</span><span><b>Fees</b><small>Entry, annual and ID card</small></span></a>
+              <a class="mega-i" href="{% url 'core:membership' %}#status"><span class="mega-ic">{% include "partials/icon.html" with name="shield" size=18 %}</span><span><b>Status &amp; benefits</b><small>What active membership means</small></span></a>
+            </div>
+            <div class="mega-col">
+              <h6>For members</h6>
+              <a class="mega-i" href="{% url 'members:dashboard' %}"><span class="mega-ic">{% include "partials/icon.html" with name="grid" size=18 %}</span><span><b>Member portal</b><small>Payments, receipts, profile</small></span></a>
+              <a class="mega-i" href="{% url 'members:card' %}"><span class="mega-ic">{% include "partials/icon.html" with name="card" size=18 %}</span><span><b>My ID card</b><small>Digital card with QR code</small></span></a>
+              <a class="mega-i" href="{% url 'members:verify_lookup' %}"><span class="mega-ic">{% include "partials/icon.html" with name="qr" size=18 %}</span><span><b>Verify a member</b><small>Check a membership number</small></span></a>
+            </div>
+            {% if next_event %}
+            <a class="mega-feat" href="{{ next_event.get_absolute_url }}">
+              <span class="mega-ph" style="background-image:url('{% if next_event.banner %}{{ next_event.banner.url }}{% else %}{% static 'img/gallery/tanpa-05.jpg' %}{% endif %}')"></span>
+              <span class="mega-tx"><small>Next conference · {{ next_event_days }} day{{ next_event_days|pluralize }}</small><b>{{ next_event.title }}</b><span>{{ next_event.start_date|date:"j" }}–{{ next_event.end_date|date:"j M Y" }} · {{ next_event.city }}</span></span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <a class="hdr-a{% if "/events" in path %} on{% endif %}" href="{% url 'events:list' %}"><small>03</small>Conferences</a>
+      <a class="hdr-a{% if "/news" in path %} on{% endif %}" href="{% url 'core:post_list' %}"><small>04</small>News</a>
+      <a class="hdr-a{% if "/gallery" in path %} on{% endif %}" href="{% url 'core:gallery' %}"><small>05</small>Gallery</a>
+      <a class="hdr-a{% if "/contact" in path %} on{% endif %}" href="{% url 'core:contact' %}"><small>06</small>Contact</a>
+    </nav>
+
+    <div class="hdr-cta">
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}<a class="hdr-btn ghost" href="{% url 'admin:index' %}">Admin</a>{% endif %}
+        {% if user.member %}<a class="hdr-btn yellow" href="{% url 'members:dashboard' %}"><span class="hdr-av">{% if user.member.photo %}<img src="{{ user.member.photo.url }}" alt="">{% else %}{{ user.member.first_name|slice:":1" }}{{ user.member.last_name|slice:":1" }}{% endif %}</span>My portal</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}" class="hdr-out">{% csrf_token %}<button type="submit" class="hdr-btn ghost">Log out</button></form>
+      {% else %}
+        <a class="hdr-btn ghost" href="{% url 'login' %}">Log in</a>
+        <a class="hdr-btn yellow" href="{% url 'members:register' %}">Join TANPA</a>
+      {% endif %}
+    </div>
+    <a class="hdr-m-cta" href="{% if user.is_authenticated and user.member %}{% url 'members:dashboard' %}{% else %}{% url 'members:register' %}{% endif %}">{% if user.is_authenticated and user.member %}My portal{% else %}Join{% endif %} {% include "partials/icon.html" with name="arrow" size=15 %}</a>
+  </div>
+</header>
+
+{# phone: app-style dock + full-screen menu #}
+<nav class="dock" aria-label="Quick">
+  <a class="{% if path == "/" %}on{% endif %}" href="{% url 'core:home' %}">{% include "partials/icon.html" with name="home" size=21 %}<span>Home</span></a>
+  <a class="{% if "/events" in path %}on{% endif %}" href="{% url 'events:list' %}">{% include "partials/icon.html" with name="calendar" size=21 %}<span>Events</span></a>
+  <a class="dock-mid{% if "/verify" in path %} on{% endif %}" href="{% url 'members:verify_lookup' %}"><i>{% include "partials/icon.html" with name="qr" size=22 %}</i><span>Verify</span></a>
+  <a class="{% if "/portal" in path or "/accounts" in path %}on{% endif %}" href="{% url 'members:dashboard' %}">{% include "partials/icon.html" with name="user" size=21 %}<span>Portal</span></a>
+  <button type="button" data-menu aria-controls="msheet" aria-expanded="false">{% include "partials/icon.html" with name="menu" size=21 %}<span>Menu</span></button>
+</nav>
+<div class="msheet" id="msheet" aria-hidden="true">
+  <div class="msheet-top">
+    <a class="hdr-brand" href="{% url 'core:home' %}"><span class="hdr-badge"><img src="{% static 'img/tanpa-logo-256.png' %}" alt="" width="40" height="40"></span><span class="hdr-wm"><b>{{ site.short_name }}</b></span></a>
+    <button type="button" class="msheet-x" data-menu-close aria-label="Close menu">×</button>
+  </div>
+  {% if user.is_authenticated and user.member %}<a class="msheet-user" href="{% url 'members:dashboard' %}"><span class="hdr-av">{% if user.member.photo %}<img src="{{ user.member.photo.url }}" alt="">{% else %}{{ user.member.first_name|slice:":1" }}{{ user.member.last_name|slice:":1" }}{% endif %}</span><span><b>{{ user.member.first_name }} {{ user.member.last_name }}</b><small>{{ user.member.membership_number|default:user.member.status_label }}</small></span></a>{% endif %}
+  <nav class="msheet-list">
+    <a class="{% if path == "/" %}on{% endif %}" href="{% url 'core:home' %}"><small>01</small>Home</a>
+    <a class="{% if "/about" in path %}on{% endif %}" href="{% url 'core:about' %}"><small>02</small>About</a>
+    <a class="{% if "/membership" in path %}on{% endif %}" href="{% url 'core:membership' %}"><small>03</small>Membership</a>
+    <a class="{% if "/events" in path %}on{% endif %}" href="{% url 'events:list' %}"><small>04</small>Conferences</a>
+    <a class="{% if "/news" in path %}on{% endif %}" href="{% url 'core:post_list' %}"><small>05</small>News</a>
+    <a class="{% if "/gallery" in path %}on{% endif %}" href="{% url 'core:gallery' %}"><small>06</small>Gallery</a>
+    <a class="{% if "/contact" in path %}on{% endif %}" href="{% url 'core:contact' %}"><small>07</small>Contact</a>
+  </nav>
+  <div class="msheet-extra">
+    {% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{% include "partials/icon.html" with name="phone" size=16 %} {{ site.phone }}</a>{% endif %}
+    {% if site.email %}<a href="mailto:{{ site.email }}">{% include "partials/icon.html" with name="mail" size=16 %} {{ site.email }}</a>{% endif %}
+  </div>
+  <div class="msheet-bot">
+    {% if user.is_authenticated %}
+      {% if user.is_staff %}<a class="o" href="{% url 'admin:index' %}">Admin</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="o">Log out</button></form>
+      {% if user.member %}<a class="y" href="{% url 'members:dashboard' %}">My portal</a>{% endif %}
+    {% else %}
+      <a class="o" href="{% url 'login' %}">Log in</a>
+      <a class="y" href="{% url 'members:register' %}">Join TANPA</a>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
