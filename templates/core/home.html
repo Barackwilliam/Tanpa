@@ -62,12 +62,13 @@
     <div data-reveal="right">
       <span class="kicker">Who we are</span>
       <h2>Advancing anaesthesia practice through <span class="grad-text-dark">professional excellence</span></h2>
-      <p class="lede">{% if site.about %}{{ site.about|linebreaksbr|truncatewords_html:45 }}{% else %}TANPA brings together non-physician anaesthesia professionals in Tanzania to promote professional collaboration, continuous learning, high standards of practice and improved patient safety.{% endif %}</p>
-      {% if site.mission or site.vision %}
-      <div class="pillars">
-        {% if site.vision %}<div class="pillar"><h4>{% include "partials/icon.html" with name="heart" size=18 %} Vision</h4><p>{{ site.vision }}</p></div>{% endif %}
-        {% if site.mission %}<div class="pillar"><h4>{% include "partials/icon.html" with name="award" size=18 %} Mission</h4><p>{{ site.mission }}</p></div>{% endif %}
-      </div>
+      <p class="lede">{% if site.about %}{{ site.about_intro }}{% else %}TANPA brings together non-physician anaesthesia professionals in Tanzania to promote professional collaboration, continuous learning, high standards of practice and improved patient safety.{% endif %}</p>
+      {% if site.founded_year or site.founders_list or site.conferences_held %}
+      <dl class="hfacts">
+        {% if site.founded_year %}<div><dt>Founded</dt><dd>{{ site.founded_year }}</dd></div>{% endif %}
+        {% if site.founders_list %}<div><dt>Founding members</dt><dd>{{ site.founders_list|length }}</dd></div>{% endif %}
+        {% if site.conferences_held %}<div><dt>Conferences held</dt><dd>{{ site.conferences_held }}</dd></div>{% endif %}
+      </dl>
       {% endif %}
       <a class="btn btn-dark" href="{% url 'core:about' %}">Discover TANPA {% include "partials/icon.html" with name="arrow" size=18 %}</a>
     </div>
@@ -92,12 +93,12 @@
     <div data-reveal="left">
       <span class="kicker">Digital membership ID card</span>
       <h2>Your TANPA membership. <span class="grad-text-dark">Verified instantly.</span></h2>
-      <p class="lede" style="font-size:1.2rem">Active TANPA members can access and download their official digital membership ID card, featuring their photograph, unique membership number and a QR code linked to the official membership verification system.</p>
-      <ul class="ticks">
-        <li><b>Instant Verification</b> – Scan the QR code to verify membership status through the official TANPA register.</li>
-        <li><b>Real-Time Membership Status</b> – Instantly displays whether a membership is active.</li>
-        <li><b>Annual Validity</b> – Valid for the membership year paid, with convenient online renewal.</li>
-        <li><b>Digital &amp; Printable</b> – Download your membership card as a PDF, save it on your phone or print it.</li>
+      <p class="lede">Your photo, membership number and a QR code that confirms your status in seconds.</p>
+      <ul class="feats">
+        <li><span>{% include "partials/icon.html" with name="qr" size=20 %}</span><b>Scan to verify</b></li>
+        <li><span>{% include "partials/icon.html" with name="shield" size=20 %}</span><b>Live status</b></li>
+        <li><span>{% include "partials/icon.html" with name="calendar" size=20 %}</span><b>Valid for the paid year</b></li>
+        <li><span>{% include "partials/icon.html" with name="download" size=20 %}</span><b>PDF, phone or print</b></li>
       </ul>
       <a class="btn btn-primary" href="{% url 'members:card' %}">Access My Membership Card {% include "partials/icon.html" with name="arrow" size=18 %}</a>
     </div>
@@ -195,7 +196,7 @@
     <div class="cta-xl" data-reveal="zoom">
       <span class="kicker light" style="justify-content:center">Become part of TANPA</span>
       <h2>Together, we advance safer anaesthesia in Tanzania.</h2>
-      <p>Register online and manage your membership through the TANPA digital membership platform.</p>
+      <p>Register online in a few minutes.</p>
       <div class="actions">
         <a class="btn btn-yellow btn-lg" href="{% url 'members:register' %}">Create my account {% include "partials/icon.html" with name="arrow" size=20 %}</a>
         <a class="btn btn-ghost btn-lg" href="{% url 'login' %}">Already a member? Sign in</a>

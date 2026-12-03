@@ -1506,3 +1506,44 @@ h1,h2,h3{overflow-wrap:break-word}
 }
 @media(min-width:1121px){.hero>.wrap{margin-top:28px}}
 @media(min-width:1121px) and (max-width:1260px){.hdr-links{gap:22px}.hdr-in{gap:20px}.hdr-wm small{display:none}}
+
+/* =====================================================================
+   Home: lean copy, facts, feature chips, serif accents
+   ===================================================================== */
+/* accent words: an italic serif beside the grotesque headings */
+.grad-text,.grad-text-dark,.hero h1 .accent{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em;font-size:1.1em;line-height:.9}
+.hero h1 .accent{font-size:1.12em}
+h2{letter-spacing:-.035em}
+.lede{font-size:clamp(1.05rem,1.4vw,1.2rem);line-height:1.6;color:var(--body);max-width:34em}
+
+/* who we are: facts instead of long text */
+.hfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:28px 0 34px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hfacts div{padding:18px 16px 18px 0}
+.hfacts div+div{padding-left:20px;border-left:1px solid var(--line)}
+.hfacts dt{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hfacts dd{margin:6px 0 0;font-family:var(--f-display);font-size:clamp(1.9rem,3vw,2.6rem);font-weight:700;line-height:1;color:var(--ink);letter-spacing:-.03em}
+
+/* ID card: short feature chips */
+.feats{list-style:none;padding:0;margin:26px 0 32px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.feats li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;transition:border-color .3s,transform .3s var(--ease)}
+.feats li:hover{border-color:var(--g-100);transform:translateY(-2px)}
+.feats span{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--g-900);color:var(--g-300)}
+.feats b{color:var(--ink);font-size:.95rem;line-height:1.25}
+
+@media(max-width:700px){
+  .hfacts div{padding:14px 8px 14px 0}
+  .hfacts div+div{padding-left:12px}
+  .hfacts dt{font-size:.56rem;letter-spacing:.1em}
+  .feats{grid-template-columns:1fr 1fr;gap:8px}
+  .feats li{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}
+  .feats b{font-size:.88rem}
+  /* journey: tighter cards on phones */
+  .jstep p{font-size:.9rem;margin-bottom:.6rem}
+  .jstep .j-tag{display:none}
+  .cta-xl h2{font-size:clamp(1.8rem,8vw,2.3rem)}
+}
+@media(max-width:700px){
+  .monitor .msvc small{display:none}
+  .monitor .msvc a{padding-top:12px;padding-bottom:12px}
+  .hero .lead{font-size:1rem}
+}

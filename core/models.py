@@ -104,6 +104,11 @@ class SiteSettings(models.Model):
         return self._lines(self.benefits)
 
     @property
+    def about_intro(self):
+        """First paragraph of the history text, for short summaries."""
+        return (self.about or "").strip().split("\n\n")[0].strip()
+
+    @property
     def founders_list(self):
         return self._lines(self.founding_members)
 
