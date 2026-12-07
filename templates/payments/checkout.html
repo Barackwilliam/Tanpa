@@ -1,80 +1,115 @@
 {% extends "base.html" %}{% load humanize %}
 {% block title %}Pay {{ payment.reference }} · TANPA{% endblock %}
+{% block body_class %}page-pay{% endblock %}
 {% block content %}
-{% include "core/page_head.html" with title="Complete your payment" subtitle=payment.description crumb="Payment" %}
-<section class="section" style="padding-top:70px;background:var(--mist)">
-  <div class="wrap checkout">
-    <div>
+<section class="pay-page">
+  <div class="wrap pay-grid">
+    <aside class="pay-sum">
+      <div class="ps-top">
+        <span class="ps-kick">{{ site.short_name }} · Payment</span>
+        <div class="ps-amt"><small>TZS</small>{{ payment.amount|intcomma }}</div>
+        <p class="ps-for">{{ payment.description }}</p>
+      </div>
+      <div class="ps-perf" aria-hidden="true"></div>
+      <dl class="ps-dl">
+        <div><dt>Reference</dt><dd><span class="mono">{{ payment.reference }}</span><button type="button" class="ps-copy" data-copy="{{ payment.reference }}" aria-label="Copy reference">Copy</button></dd></div>
+        <div><dt>Paid by</dt><dd>{% if payment.user.member %}{{ payment.user.member.display_name }}{% else %}{{ payment.user.email }}{% endif %}</dd></div>
+        <div><dt>Status</dt><dd><span class="pill {{ payment.status }}">{{ payment.get_status_display }}</span></dd></div>
+      </dl>
+      <p class="ps-safe">{% include "partials/icon.html" with name="shield" size=16 %} Your PIN is entered on your own phone. TANPA never sees it.</p>
+    </aside>
+
+    <div class="pay-main">
+      <a class="pay-back" href="{% url 'members:dashboard' %}">{% include "partials/icon.html" with name="arrow" size=16 %} My portal</a>
+
       {% if payment.status == "awaiting" %}
-        <div class="status-xl pending" style="margin-bottom:20px;box-shadow:none"><div class="ring" style="--p:60">{% include "partials/icon.html" with name="clock" %}</div><div><h3>Waiting for confirmation</h3><p>You submitted transaction <b class="mono">{{ payment.external_reference }}</b>. The treasurer will confirm it shortly.</p></div></div>
+      <div class="pay-note warn"><span class="ic">{% include "partials/icon.html" with name="clock" size=20 %}</span><div><b>Waiting for the treasurer</b><p>{% if payment.external_reference %}You submitted transaction <span class="mono">{{ payment.external_reference }}</span>. {% endif %}You'll be notified once it is confirmed.</p></div></div>
       {% elif payment.status == "failed" or payment.status == "cancelled" %}
-        <div class="status-xl non_active" style="margin-bottom:20px;box-shadow:none"><div class="ring" style="--p:100">{% include "partials/icon.html" with name="x" %}</div><div><h3>This payment was not completed</h3><p>Please start a new payment from your portal.</p></div><a class="btn btn-primary" href="{% url 'members:dashboard' %}">My portal</a></div>
+      <div class="pay-note bad"><span class="ic">{% include "partials/icon.html" with name="x" size=20 %}</span><div><b>This payment was not completed</b><p>Start a new payment from your portal.</p></div><a class="btn btn-primary btn-sm" href="{% url 'members:dashboard' %}">My portal</a></div>
       {% endif %}
 
       {% if payment.is_open %}
-      <h2 style="font-size:2rem">How would you like to pay?</h2>
-      <p class="muted" style="margin-bottom:24px">Choose a method below. Your reference is <b class="mono" style="color:var(--ink)">{{ payment.reference }}</b>.</p>
+      <h1 class="pay-h">How would you like to pay?</h1>
 
-      {% if mobile_enabled %}
-      <details class="method" {% if not open_manual %}open{% endif %}>
-        <summary><span class="ic">{% include "partials/icon.html" with name="pay" %}</span><span><b>Mobile money push</b><small>Approve a prompt on your phone with your PIN</small></span><span class="chev">{% include "partials/icon.html" with name="chev" %}</span></summary>
-        <div class="inner">
-          <form method="post" action="{% url 'payments:mobile' payment.reference %}">{% csrf_token %}
-            <div class="nets">{% for v, l in mobile_form.fields.provider.choices %}<label><input type="radio" name="provider" value="{{ v }}" {% if forloop.first %}checked{% endif %}><span>{{ l }}</span></label>{% endfor %}</div>
-            {% include "partials/field.html" with field=mobile_form.phone %}
-            <button class="btn btn-primary btn-lg" style="margin-top:18px">Send payment request {% include "partials/icon.html" with name="arrow" size=18 %}</button>
-          </form>
+      <div class="pay-methods">
+        {% if mobile_enabled %}<input type="radio" name="pm" id="pm-mobile" {% if not open_manual %}checked{% endif %}>{% endif %}
+        {% if gateway == "clickpesa" %}<input type="radio" name="pm" id="pm-page">{% endif %}
+        {% if manual_enabled %}<input type="radio" name="pm" id="pm-manual" {% if open_manual or not mobile_enabled %}checked{% endif %}>{% endif %}
+        {% if payment_sandbox %}<input type="radio" name="pm" id="pm-test" {% if not mobile_enabled and not manual_enabled %}checked{% endif %}>{% endif %}
+
+        <div class="pm-tabs" role="tablist">
+          {% if mobile_enabled %}<label for="pm-mobile"><span class="ic">{% include "partials/icon.html" with name="phone" size=20 %}</span><b>Mobile money</b><small>Prompt on your phone</small><em>Fastest</em></label>{% endif %}
+          {% if gateway == "clickpesa" %}<label for="pm-page"><span class="ic">{% include "partials/icon.html" with name="card" size=20 %}</span><b>Card &amp; more</b><small>Visa, Mastercard, bank</small></label>{% endif %}
+          {% if manual_enabled %}<label for="pm-manual"><span class="ic">{% include "partials/icon.html" with name="bank" size=20 %}</span><b>Lipa number / bank</b><small>Pay, then send the number</small></label>{% endif %}
+          {% if payment_sandbox %}<label for="pm-test"><span class="ic">{% include "partials/icon.html" with name="settings" size=20 %}</span><b>Test</b><small>Sandbox only</small></label>{% endif %}
         </div>
-      </details>
-      {% endif %}
 
-      {% if manual_enabled %}
-      <details class="method" {% if open_manual or not mobile_enabled %}open{% endif %}>
-        <summary><span class="ic">{% include "partials/icon.html" with name="bank" %}</span><span><b>Bank or Lipa number</b><small>Pay first, then submit your transaction number</small></span><span class="chev">{% include "partials/icon.html" with name="chev" %}</span></summary>
-        <div class="inner">
-          <div class="paybox">
-            {% if site.mobile_lipa_number %}<div><span>Lipa number</span><span><b>{{ site.mobile_lipa_number }}</b><button type="button" class="copy" data-copy="{{ site.mobile_lipa_number }}">Copy</button></span></div>{% if site.mobile_lipa_name %}<div><span>Name</span><b>{{ site.mobile_lipa_name }}</b></div>{% endif %}{% endif %}
-            {% if site.bank_account_number %}<div><span>Bank</span><b>{{ site.bank_name }}</b></div><div><span>Account name</span><b>{{ site.bank_account_name }}</b></div><div><span>Account number</span><span><b>{{ site.bank_account_number }}</b><button type="button" class="copy" data-copy="{{ site.bank_account_number }}">Copy</button></span></div>{% endif %}
-            <div><span>Amount</span><b>TZS {{ payment.amount|intcomma }}</b></div>
-            <div><span>Reference</span><span><b>{{ payment.reference }}</b><button type="button" class="copy" data-copy="{{ payment.reference }}">Copy</button></span></div>
+        <div class="pm-panels">
+          {% if mobile_enabled %}
+          <div class="pm-panel p-mobile">
+            <div class="nets-row" aria-label="Supported networks">
+              <span class="net mpesa">M-Pesa</span><span class="net mixx">Mixx by Yas</span><span class="net airtel">Airtel Money</span><span class="net halo">HaloPesa</span>{% if gateway == "azampay" %}<span class="net azam">AzamPesa</span>{% endif %}
+            </div>
+            <form method="post" action="{% url 'payments:mobile' payment.reference %}" class="pm-form" data-phone-form>{% csrf_token %}
+              {% if gateway == "azampay" %}
+              <div class="nets">{% for v, l in mobile_form.fields.provider.choices %}<label><input type="radio" name="provider" value="{{ v }}" {% if forloop.first %}checked{% endif %}><span>{{ l }}</span></label>{% endfor %}</div>
+              {% endif %}
+              <label class="pm-label" for="id_phone">Phone number to pay from</label>
+              <div class="pm-phone">
+                <span class="cc">🇹🇿 +255</span>
+                <input id="id_phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" value="{{ mobile_form.phone.value|default:'' }}" required data-phone>
+                <span class="net-guess" data-net></span>
+              </div>
+              <button class="btn btn-primary btn-lg pm-go">Send prompt to my phone · TZS {{ payment.amount|intcomma }}</button>
+              <ol class="pm-steps"><li>A prompt appears on your phone</li><li>Enter your PIN to approve</li><li>Your receipt is ready instantly</li></ol>
+            </form>
           </div>
-          {% if site.payment_note %}<p class="small muted">{{ site.payment_note }}</p>{% endif %}
-          <form method="post" action="{% url 'payments:manual' payment.reference %}" enctype="multipart/form-data" novalidate>{% csrf_token %}
-            {% include "partials/form.html" with form=manual_form %}
-            <button class="btn btn-primary btn-lg" style="margin-top:18px">Submit payment details</button>
-          </form>
+          {% endif %}
+
+          {% if gateway == "clickpesa" %}
+          <div class="pm-panel p-page">
+            <p class="pm-lead">Pay on ClickPesa's secure page with a card, bank or any mobile wallet. You come back here when it's done.</p>
+            <form method="post" action="{% url 'payments:hosted' payment.reference %}">{% csrf_token %}
+              <button class="btn btn-primary btn-lg pm-go">Continue to secure payment page {% include "partials/icon.html" with name="arrow" size=18 %}</button>
+            </form>
+          </div>
+          {% endif %}
+
+          {% if manual_enabled %}
+          <div class="pm-panel p-manual">
+            <div class="paybox">
+              {% if site.mobile_lipa_number %}<div><span>Lipa number</span><span><b>{{ site.mobile_lipa_number }}</b><button type="button" class="copy" data-copy="{{ site.mobile_lipa_number }}">Copy</button></span></div>{% if site.mobile_lipa_name %}<div><span>Name</span><b>{{ site.mobile_lipa_name }}</b></div>{% endif %}{% endif %}
+              {% if site.bank_account_number %}<div><span>Bank</span><b>{{ site.bank_name }}</b></div><div><span>Account name</span><b>{{ site.bank_account_name }}</b></div><div><span>Account number</span><span><b>{{ site.bank_account_number }}</b><button type="button" class="copy" data-copy="{{ site.bank_account_number }}">Copy</button></span></div>{% endif %}
+              <div><span>Amount</span><b>TZS {{ payment.amount|intcomma }}</b></div>
+              <div><span>Reference</span><span><b>{{ payment.reference }}</b><button type="button" class="copy" data-copy="{{ payment.reference }}">Copy</button></span></div>
+            </div>
+            {% if site.payment_note %}<p class="small muted">{{ site.payment_note }}</p>{% endif %}
+            <form method="post" action="{% url 'payments:manual' payment.reference %}" enctype="multipart/form-data" novalidate>{% csrf_token %}
+              {% include "partials/form.html" with form=manual_form %}
+              <button class="btn btn-primary btn-lg pm-go">Submit payment details</button>
+            </form>
+          </div>
+          {% endif %}
+
+          {% if payment_sandbox %}
+          <div class="pm-panel p-test">
+            <p class="pm-lead">Test mode is on (PAYMENT_SANDBOX). This marks the payment as paid without real money.</p>
+            <form method="post" action="{% url 'payments:sandbox' payment.reference %}">{% csrf_token %}<button class="btn btn-outline btn-lg">Simulate successful payment</button></form>
+          </div>
+          {% endif %}
         </div>
-      </details>
+      </div>
+
+      {% if not mobile_enabled and not manual_enabled and not payment_sandbox %}
+      <div class="pay-note"><span class="ic">{% include "partials/icon.html" with name="clock" size=20 %}</span><div><b>Online payment is being set up</b><p>{% if site.phone %}Contact the secretariat on {{ site.phone }}{% else %}Contact the secretariat{% endif %} and quote <span class="mono">{{ payment.reference }}</span>.</p></div></div>
       {% endif %}
 
-      {% if not mobile_enabled and not manual_enabled %}
-      <div class="tba"><div class="ic">{% include "partials/icon.html" with name="clock" %}</div><div><b style="color:var(--ink)">Online payment is being set up.</b><br><span class="muted">{% if site.phone %}Please contact the secretariat on {{ site.phone }}{% else %}Please contact the secretariat{% endif %} and quote reference <b class="mono">{{ payment.reference }}</b>.</span></div></div>
-      {% endif %}
-
-      {% if payment_sandbox %}
-      <details class="method" style="border-style:dashed">
-        <summary><span class="ic" style="background:#eef2ff;color:#4f46e5">{% include "partials/icon.html" with name="settings" %}</span><span><b>Test mode</b><small>Only visible while PAYMENT_SANDBOX is on</small></span><span class="chev">{% include "partials/icon.html" with name="chev" %}</span></summary>
-        <div class="inner"><form method="post" action="{% url 'payments:sandbox' payment.reference %}">{% csrf_token %}<button class="btn btn-outline">Simulate successful payment</button></form></div>
-      </details>
-      {% endif %}
-
-      {% if payment.status == "pending" %}<form method="post" action="{% url 'payments:cancel' payment.reference %}" style="margin-top:14px">{% csrf_token %}<button class="btn btn-danger btn-sm">Cancel this payment</button></form>{% endif %}
+      <div class="pay-foot">
+        {% if gateway_sandbox %}<span class="pay-sbx">ClickPesa sandbox · no real money</span>{% endif %}
+        {% if payment.status == "pending" %}<form method="post" action="{% url 'payments:cancel' payment.reference %}">{% csrf_token %}<button class="pay-cancel">Cancel this payment</button></form>{% endif %}
+      </div>
       {% endif %}
     </div>
-
-    <aside class="summary">
-      <div class="top">
-        <span class="kicker light" style="margin:0">Amount due</span>
-        <div class="amount"><small>TZS</small>{{ payment.amount|intcomma }}</div>
-      </div>
-      <dl>
-        <dt>For</dt><dd>{{ payment.description }}</dd>
-        <dt>Reference</dt><dd class="mono">{{ payment.reference }}</dd>
-        <dt>Status</dt><dd><span class="pill {{ payment.status }}">{{ payment.get_status_display }}</span></dd>
-        <dt>Created</dt><dd>{{ payment.created|date:"j M Y, H:i" }}</dd>
-      </dl>
-      <div class="perf"></div>
-    </aside>
   </div>
 </section>
 {% endblock %}

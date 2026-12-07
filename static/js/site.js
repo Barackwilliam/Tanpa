@@ -301,3 +301,23 @@
     on.parentElement.scrollLeft = on.offsetLeft - 12;
   }
 })();
+
+/* ---------- payments: guess the network from the number (display only) ---------- */
+(function () {
+  var input = document.querySelector("[data-phone]");
+  if (!input) return;
+  var tag = document.querySelector("[data-net]");
+  var nets = [
+    [/^(74|75|76)/, "M-Pesa", "mpesa"], [/^(65|67|71|77)/, "Mixx by Yas", "mixx"],
+    [/^(68|69|78)/, "Airtel Money", "airtel"], [/^(61|62)/, "HaloPesa", "halo"]
+  ];
+  function guess() {
+    var d = input.value.replace(/\D/g, "").replace(/^255/, "").replace(/^0/, "");
+    var hit = null;
+    nets.forEach(function (n) { if (!hit && d.length >= 2 && n[0].test(d)) hit = n; });
+    tag.className = "net-guess" + (hit ? " on net " + hit[2] : "");
+    tag.textContent = hit ? hit[1] : "";
+  }
+  input.addEventListener("input", guess);
+  guess();
+})();

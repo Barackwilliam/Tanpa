@@ -253,6 +253,16 @@ AZAMPAY = {
     # Shared secret appended to the callback URL so random POSTs are rejected.
     "CALLBACK_TOKEN": os.environ.get("AZAMPAY_CALLBACK_TOKEN", ""),
 }
+# ClickPesa (preferred mobile money gateway when enabled). LIVE=false uses the sandbox.
+# Webhook URL to set in the ClickPesa dashboard: <SITE_URL>/callbacks/clickpesa/
+CLICKPESA = {
+    "ENABLED": env_bool("CLICKPESA_ENABLED", False),
+    "LIVE": env_bool("CLICKPESA_LIVE", False),
+    "CLIENT_ID": os.environ.get("CLICKPESA_CLIENT_ID", ""),
+    "API_KEY": os.environ.get("CLICKPESA_API_KEY", ""),
+    "CHECKSUM_KEY": os.environ.get("CLICKPESA_CHECKSUM_KEY", ""),
+    "BASE_URL": os.environ.get("CLICKPESA_BASE_URL", ""),  # optional override
+}
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

@@ -22,6 +22,16 @@ services:
         value: https://tanpa.co.tz,https://www.tanpa.co.tz
       - key: PAYMENT_SANDBOX
         value: "false"
+      - key: CLICKPESA_ENABLED       # true once the ClickPesa keys below are set
+        value: "false"
+      - key: CLICKPESA_LIVE          # false = ClickPesa sandbox
+        value: "false"
+      - key: CLICKPESA_CLIENT_ID
+        sync: false
+      - key: CLICKPESA_API_KEY
+        sync: false
+      - key: CLICKPESA_CHECKSUM_KEY
+        sync: false
       - key: WEB_CONCURRENCY
         value: "2"
       # --- fill these in the Render dashboard when prompted ---

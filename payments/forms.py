@@ -5,7 +5,8 @@ from .models import Payment
 
 
 class MobilePaymentForm(forms.Form):
-    provider = forms.ChoiceField(label="Mobile network", choices=PROVIDERS)
+    # Only AzamPay needs the network; ClickPesa detects it from the number.
+    provider = forms.ChoiceField(label="Mobile network", choices=PROVIDERS, required=False)
     phone = forms.CharField(label="Phone number to pay from", max_length=20,
                             widget=forms.TextInput(attrs={"inputmode": "tel", "placeholder": "07XX XXX XXX"}))
 

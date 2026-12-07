@@ -1,36 +1,85 @@
 {% extends "base.html" %}{% load humanize %}
 {% block title %}Approve on your phone · TANPA{% endblock %}
-{% block body_class %}page-light{% endblock %}
+{% block body_class %}page-pay{% endblock %}
 {% block content %}
-<section class="section" style="padding-top:160px;background:var(--mist);min-height:100svh">
+<section class="pay-page pay-wait">
   <div class="wrap">
-    <div class="card center" style="max-width:560px;margin:0 auto;padding:48px 32px" data-status-url="{% url 'payments:status' payment.reference %}" data-receipt-url="{% url 'payments:receipt' payment.reference %}">
-      <div class="pulse-ring" data-spinner>{% include "partials/icon.html" with name="pay" size=44 %}</div>
-      <h2 style="font-size:2rem" data-title>Check your phone</h2>
-      <p data-text>A request for <b>TZS {{ payment.amount|intcomma }}</b> was sent to <b>{{ payment.phone }}</b>. Enter your PIN to approve. This page updates by itself.</p>
-      <p class="small muted mono">{{ payment.reference }}</p>
-      <a class="btn btn-outline btn-sm" href="{% url 'payments:checkout' payment.reference %}">No prompt? Try again</a>
+    <div class="pw-card" data-wait data-status-url="{% url 'payments:status' payment.reference %}" data-receipt-url="{% url 'payments:receipt' payment.reference %}">
+      <div class="pw-phone" aria-hidden="true">
+        <div class="pw-screen">
+          <span class="pw-op">{{ payment.provider|default:"Mobile money" }}</span>
+          <b>Pay TZS {{ payment.amount|intcomma }}</b>
+          <span class="pw-to">to {{ site.short_name }}</span>
+          <span class="pw-pin"><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+
+      <div class="pw-body">
+        <span class="pw-kick" data-kick>Step 2 of 3</span>
+        <h1 data-title>{% if hosted %}Finishing your payment{% else %}Check your phone{% endif %}</h1>
+        <p data-text>{% if hosted %}We're confirming your payment with ClickPesa. This takes a few seconds.{% else %}We sent a request for <b>TZS {{ payment.amount|intcomma }}</b> to <b class="mono">{{ phone }}</b>. Enter your PIN to approve it.{% endif %}</p>
+
+        <ol class="pw-steps" data-steps>
+          <li class="done"><i></i>Request sent</li>
+          <li class="now"><i></i>Approve with your PIN</li>
+          <li><i></i>Receipt ready</li>
+        </ol>
+
+        <div class="pw-live" data-live><span class="dot"></span><span data-live-text>Waiting for your approval</span><span class="mono" data-timer>0:00</span></div>
+
+        <div class="pw-acts">
+          <a class="btn btn-outline" href="{% url 'payments:checkout' payment.reference %}" data-retry>{% if hosted %}Back to payment options{% else %}No prompt? Send again{% endif %}</a>
+        </div>
+        <p class="pw-ref">Reference <span class="mono">{{ payment.reference }}</span>{% if gateway_sandbox %} · <span class="pay-sbx">sandbox</span>{% endif %}</p>
+      </div>
     </div>
   </div>
 </section>
 {% endblock %}
 {% block scripts %}
 <script>
-(function(){
-  var box=document.querySelector('[data-status-url]'),tries=0;
-  function poll(){
-    fetch(box.dataset.statusUrl,{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){
-      if(d.status==='paid'){window.location=box.dataset.receiptUrl;return}
-      if(d.status==='failed'||d.status==='cancelled'){
-        box.querySelector('[data-spinner]').style.display='none';
-        box.querySelector('[data-title]').textContent='Payment not completed';
-        box.querySelector('[data-text]').textContent='The payment was declined or timed out. You can try again.';
-        return;
-      }
-      if(++tries<72){setTimeout(poll,5000)}
-    }).catch(function(){setTimeout(poll,8000)});
+(function () {
+  var box = document.querySelector("[data-wait]"), t0 = Date.now(), done = false;
+  var $ = function (s) { return box.querySelector(s); };
+  setInterval(function () {
+    if (done) return;
+    var s = Math.floor((Date.now() - t0) / 1000);
+    $("[data-timer]").textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+    if (s === 90) $("[data-live-text]").textContent = "Still waiting. Approve the prompt, or send it again";
+  }, 1000);
+  function finish(ok) {
+    done = true;
+    box.classList.add(ok ? "is-ok" : "is-bad");
+    var steps = box.querySelectorAll("[data-steps] li");
+    if (ok) {
+      steps.forEach(function (li) { li.className = "done"; });
+      $("[data-kick]").textContent = "Done";
+      $("[data-title]").textContent = "Payment received";
+      $("[data-text]").textContent = "Asante! Opening your receipt…";
+      $("[data-live-text]").textContent = "Confirmed";
+      setTimeout(function () { window.location = box.dataset.receiptUrl; }, 900);
+    } else {
+      steps[1].className = "bad";
+      $("[data-kick]").textContent = "Not completed";
+      $("[data-title]").textContent = "The payment didn't go through";
+      $("[data-text]").textContent = "It was declined, cancelled or timed out. No money was taken. You can try again.";
+      $("[data-live-text]").textContent = "Stopped";
+      var r = $("[data-retry]"); r.textContent = "Try again"; r.className = "btn btn-primary";
+    }
   }
-  setTimeout(poll,4000);
+  var tries = 0;
+  function poll() {
+    if (done) return;
+    fetch(box.dataset.statusUrl, { credentials: "same-origin", cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.status === "paid") return finish(true);
+        if (d.status === "failed" || d.status === "cancelled" || d.attempt === "failed") return finish(false);
+        if (++tries < 100) setTimeout(poll, 3000);
+      })
+      .catch(function () { setTimeout(poll, 5000); });
+  }
+  setTimeout(poll, 2500);
 })();
 </script>
 {% endblock %}

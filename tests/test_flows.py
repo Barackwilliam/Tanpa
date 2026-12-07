@@ -400,3 +400,117 @@ class SecurityPageTests(TestCase):
         r = self.client.get(reverse("login"))
         self.assertNotContains(r, "testserver</small>")
         self.assertNotContains(r, "autofocus")  # phone keyboard must not pop up on open
+
+
+CP = {"ENABLED": True, "LIVE": False, "CLIENT_ID": "cid", "API_KEY": "key", "CHECKSUM_KEY": "sekret", "BASE_URL": ""}
+
+
+class FakeResp:
+    def __init__(self, status, data):
+        self.status_code, self._data = status, data
+        self.content = b"x"
+
+    def json(self):
+        return self._data
+
+
+@override_settings(CLICKPESA=CP, PAYMENT_SANDBOX=False,
+                   CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "cp"}})
+class ClickPesaTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.year = timezone.localdate().year
+        FeeSchedule.objects.update_or_create(year=self.year, defaults={"entry_fee": 20000, "annual_fee": 50000})
+        self.m = make_member("cp@example.com")
+        self.p = Payment.objects.create(user=self.m.user, purpose="entry", year=self.year, amount=20000)
+        self.client.force_login(self.m.user)
+        self.status_rows = []
+        self.sent = []
+
+    def fake_post(self, url, headers=None, timeout=None, **kw):
+        return FakeResp(200, {"token": "abc"})
+
+    def fake_request(self, method, url, json=None, headers=None, timeout=None):
+        self.sent.append((method, url, json, headers))
+        if "initiate-ussd-push" in url:
+            return FakeResp(200, {"id": "CP1", "status": "PROCESSING"})
+        if "generate-checkout-url" in url:
+            return FakeResp(200, {"checkoutLink": "https://checkout.clickpesa.com/x"})
+        return FakeResp(200, self.status_rows)
+
+    def patched(self):
+        from unittest import mock
+        return mock.patch.multiple("payments.clickpesa.requests", post=self.fake_post, request=self.fake_request)
+
+    def test_checkout_offers_mobile_money(self):
+        r = self.client.get(reverse("payments:checkout", args=[self.p.reference]))
+        self.assertContains(r, "Send prompt to my phone")
+        self.assertContains(r, "ClickPesa sandbox")
+
+    def test_push_then_paid_after_status_check(self):
+        with self.patched():
+            r = self.client.post(reverse("payments:mobile", args=[self.p.reference]), {"phone": "0758 420 006"})
+            self.assertRedirects(r, reverse("payments:waiting", args=[self.p.reference]))
+            method, url, body, headers = self.sent[0]
+            self.assertEqual(body["phoneNumber"], "255758420006")
+            self.assertEqual(body["orderReference"], f"{self.p.reference}X1")
+            self.assertEqual(headers["Authorization"], "Bearer abc")
+            self.assertIn("checksum", body)
+            self.p.refresh_from_db()
+            self.assertEqual(self.p.status, "pending")
+            self.status_rows = [{"status": "SUCCESS", "collectedAmount": "20000", "paymentReference": "MP123"}]
+            data = self.client.get(reverse("payments:status", args=[self.p.reference])).json()
+        self.assertEqual(data["status"], "paid")
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.external_reference, "MP123")
+        self.m.refresh_from_db()
+        self.assertTrue(self.m.membership_number)
+
+    def test_declined_prompt_keeps_payment_open(self):
+        with self.patched():
+            self.client.post(reverse("payments:mobile", args=[self.p.reference]), {"phone": "0758420006"})
+            self.status_rows = [{"status": "FAILED"}]
+            data = self.client.get(reverse("payments:status", args=[self.p.reference])).json()
+        self.assertEqual((data["status"], data["attempt"]), ("pending", "failed"))
+
+    def test_wrong_amount_goes_to_treasurer(self):
+        from payments import clickpesa
+        with self.patched():
+            clickpesa.ussd_push(self.p, "0758420006")
+            self.status_rows = [{"status": "SUCCESS", "collectedAmount": "200"}]
+            clickpesa.sync(self.p)
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.status, "awaiting")
+        self.assertIn("does not match", self.p.notes)
+
+    def test_webhook_needs_valid_checksum_and_is_confirmed_by_api(self):
+        from payments import clickpesa
+        with self.patched():
+            clickpesa.ussd_push(self.p, "0758420006")
+            data = {"status": "SUCCESS", "orderReference": f"{self.p.reference}X1", "collectedAmount": "20000"}
+            url = reverse("callbacks:clickpesa_webhook")
+            bad = {"event": "PAYMENT RECEIVED", "data": {**data, "checksum": "nope"}}
+            r = self.client.post(url, json.dumps(bad), content_type="application/json")
+            self.assertEqual(r.status_code, 401)
+            good = {"event": "PAYMENT RECEIVED", "data": {**data, "checksum": clickpesa.checksum(data, "sekret")}}
+            # webhook alone is not trusted: the API still says PROCESSING
+            self.status_rows = [{"status": "PROCESSING"}]
+            self.client.post(url, json.dumps(good), content_type="application/json")
+            self.p.refresh_from_db()
+            self.assertEqual(self.p.status, "pending")
+            self.status_rows = [{"status": "SUCCESS", "collectedAmount": "20000", "paymentReference": "MP9"}]
+            self.client.post(url, json.dumps(good), content_type="application/json")
+        self.p.refresh_from_db()
+        self.assertEqual(self.p.status, "paid")
+
+    def test_hosted_page_redirects_to_clickpesa(self):
+        with self.patched():
+            r = self.client.post(reverse("payments:hosted", args=[self.p.reference]))
+        self.assertEqual(r["Location"], "https://checkout.clickpesa.com/x")
+
+    def test_bad_phone_number_rejected(self):
+        from payments import clickpesa
+        with self.assertRaises(clickpesa.ClickPesaError):
+            clickpesa.normalize_msisdn("12345")
+        self.assertEqual(clickpesa.normalize_msisdn("+255 712 345 678"), "255712345678")

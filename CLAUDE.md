@@ -45,14 +45,14 @@ Website na mfumo wa wanachama wa **Tanzania Association of Non Physician Anaesth
 - Storage: Supabase Storage, `core/storage.py` (bucket public `tanpa-media`, private `tanpa-private` kwa slip za malipo)
 - Auth: Django auth (login kwa email au namba ya uanachama)
 - Hosting / Deploy: Render (`render.yaml` Blueprint, `build.sh`, gunicorn, health check `/healthz`)
-- Huduma za nje: AzamPay (mobile money, bado haijawashwa), SMTP email, ReportLab + qrcode (PDF)
+- Huduma za nje: ClickPesa (malipo makuu: USSD push + ukurasa wa kadi, sandbox kwanza), AzamPay (mbadala, haijawashwa), SMTP email, ReportLab + qrcode (PDF)
 
 ## 📁 Muundo wa project
 ```
 tanpa/       # settings (env vars, Supabase, Unfold sidebar), urls, wsgi
 core/        # SiteSettings, Leader, Post, GalleryImage, Partner, ContactMessage; storage ya Supabase; PDF helpers; seed_demo
 members/     # Member, Cadre, usajili, portal, ukurasa wa kadi, idcard.py (PDF), verify, import_members
-payments/    # FeeSchedule, Payment, checkout, AzamPay, callback, receipts
+payments/    # FeeSchedule, Payment, checkout, clickpesa.py, azampay.py, webhooks, receipts
 events/      # Event, EventRegistration, usajili wa mikutano, badge PDF, check-in
 dashboard/   # kurasa za staff ndani ya admin (members DB, payments, events) + dashboard callback
 templates/   # templates zote (admin/index.html = dashboard ya admin)
@@ -76,6 +76,7 @@ Majina tu. Orodha kamili na maelezo: `.env.example` na `render.yaml`.
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret key, server tu), `SUPABASE_PUBLIC_BUCKET`, `SUPABASE_PRIVATE_BUCKET`
 - `DJANGO_SUPERUSER_USERNAME` / `_EMAIL` / `_PASSWORD`: admin wa kwanza (build.sh)
 - `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`
+- `CLICKPESA_ENABLED`, `CLICKPESA_LIVE` (`false` = sandbox), `CLICKPESA_CLIENT_ID`, `CLICKPESA_API_KEY`, `CLICKPESA_CHECKSUM_KEY`, `CLICKPESA_BASE_URL` (hiari); webhook: `<SITE_URL>/callbacks/clickpesa/`
 - `PAYMENT_SANDBOX` (lazima `false` production), `AZAMPAY_ENABLED`, `AZAMPAY_LIVE`, `AZAMPAY_APP_NAME`, `AZAMPAY_CLIENT_ID`, `AZAMPAY_CLIENT_SECRET`, `AZAMPAY_API_KEY`, `AZAMPAY_CALLBACK_TOKEN`
 - Hiari: `RUN_SEED`, `DB_CONN_MAX_AGE`, `LOG_LEVEL`, `DJANGO_HSTS_SECONDS`, `DJANGO_SSL_REDIRECT`. Render inaweka `RENDER_EXTERNAL_HOSTNAME` yenyewe.
 
@@ -91,6 +92,7 @@ Majina tu. Orodha kamili na maelezo: `.env.example` na `render.yaml`.
 - Design: mandhari ya "vital signs" kwa rangi za logo; ECG inatumika tu pale yenye maana (Home hero, Verify, ID card, 404, admin), sio kila sehemu; kila sehemu ya kijani giza ina rangi moja (hakuna gradient/glow); gridi ya nyuma imefifishwa; logo watermarks zinabaki.
 - Maneno: taarifa fupi zenye maana, si "story"; mteja huidhinisha maneno kabla hayajaandikwa.
 - Django 5.2 + Python 3.13 kwa sababu django-unfold 0.111 inazihitaji.
+- Malipo ya simu: ClickPesa ndiyo gateway kuu (AzamPay inatumika tu ClickPesa ikiwa imezimwa). Webhook haiaminiwi peke yake: kila mara tunauliza API ya ClickPesa (`sync()`), na kiasi lazima kilingane, vinginevyo inaenda kwa treasurer. Kila jaribio lina orderReference yake `<reference>X<n>`.
 
 ## 📐 Conventions
 - Naming: snake_case (Python), CSS classes fupi kwa sehemu (`tp-*` = admin, `idc-*` = kadi, `j-*` = hatua 4).
@@ -104,7 +106,8 @@ Majina tu. Orodha kamili na maelezo: `.env.example` na `render.yaml`.
 Imekamilika:
 - Website ya umma (Home, About, Membership, Conferences, News, Gallery, Contact, Verify), design ya vital signs, responsive simu na laptop
 - Usajili (wizard ya hatua 4), portal ya mwanachama, ukurasa wa kadi (`/portal/card/`), PDF ya ID card, verify kwa namba au QR
-- Malipo: Lipa/bank kwa uthibitisho wa treasurer, cash ya ofisini, sandbox ya majaribio; AzamPay imeandikwa (haijawashwa)
+- Malipo: ClickPesa (USSD push + ukurasa wa kadi/bank, webhook yenye checksum, polling) imeandikwa, inasubiri keys za sandbox; Lipa/bank kwa uthibitisho wa treasurer, cash ya ofisini, sandbox ya majaribio; AzamPay (mbadala)
+- Kurasa za malipo v2: tiketi ya kiasi, njia za kulipa kama tabs (Mobile money, Card & more, Lipa/bank, Test), simu inayokisia mtandao kwa namba, ukurasa wa kusubiri wenye simu + hatua 3 (polling kila 3s), risiti yenye stempu ya "Paid" na print
 - Mikutano: usajili, malipo, badge PDF, check-in
 - Admin (Unfold): dashboard v2 (hero moja ya kijani, quick actions 5, checklist yenye pete ya maendeleo, KPI kwa Fraunces), kitufe cha "Menu" chenye neno (`templates/unfold/helpers/welcomemsg.html`), dock ya chini kwenye simu/tablet (`templates/admin/base_site.html`), rangi za base zenye kijani (dark mode haina navy), members DB, export CSV, logout inayoonekana
 - Deploy: Render + Supabase Postgres + Supabase Storage (live: tanpa.onrender.com)
@@ -119,21 +122,22 @@ Imekamilika:
 - Premium: page header mpya (logo watermark, ph-bar), Conferences featured + countdown, empty states (dot pattern), Add to calendar kwenye mkutano, fomu nyeupe, Join yenye rail ya muhtasari, ada kama "njia ya malipo" 01→02→03 (`core/_fees.html`, Home + Membership), status timeline, gallery hover, portal tiles
 - Kasi: context ya site (SiteSettings + mkutano ujao) ina cache ya 30s (inafutwa ikihifadhiwa), badges za admin mara moja kwa request, picha za static ni WebP, picha mpya za admin zinapunguzwa zenyewe (`core/images.py`, max 1920px / 900px picha za mtu), prefetch ya kurasa kwa speculation rules
 - Vitufe: `static/js/busy.js` (website + admin) huonyesha spinner na kuzuia kubonyeza mara 2
-- Tests 35 zinapita
+- Tests 42 zinapita (zikiwemo 7 za ClickPesa kwa majibu ya kuigwa)
 
 Inaendelea:
 - Premium redesign: kurasa zote zimepandishwa kwenye branch; inasubiri mteja aone na aseme "sukuma"
 - Kujaza kupitia admin: viongozi (majina/picha), simu, namba ya Lipa/bank
 
 ## 🐛 Bugs zinazojulikana
-- AzamPay haijajaribiwa dhidi ya akaunti halisi (inahitaji sandbox kwanza).
+- ClickPesa haijajaribiwa dhidi ya sandbox halisi (container ya dev haifikii api za ClickPesa); jaribio la kwanza ni kwenye Render.
+- AzamPay haijajaribiwa dhidi ya akaunti halisi.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
 1. TANPA kujaza kwenye admin: simu, namba ya Lipa/bank, majina na picha za viongozi, ada/usajili wa mkutano wa 5
 2. About/historia, objectives na viongozi (picha na vyeo)
-3. Akaunti ya AzamPay merchant → kujaribu sandbox → kuwasha live
+3. ClickPesa: TANPA kufungua akaunti → keys za sandbox kwenye Render env (`CLICKPESA_ENABLED=true`, `CLICKPESA_LIVE=false`) + webhook URL → kujaribu → KYC → `CLICKPESA_LIVE=true`
 4. Email (SMTP) kwa password reset na risiti
 5. Domain `tanpa.co.tz` kwenye Render, kisha `SITE_URL=https://tanpa.co.tz`; Render plan Starter ikienda live
 6. Hiari: sahihi ya Katibu/Mwenyekiti kwenye kadi; Mr/Ms/Dr kwenye jina la kadi (kusubiri uamuzi)
 
-_Ilisasishwa mwisho: 2026-12-04_
+_Ilisasishwa mwisho: 2026-12-07_
