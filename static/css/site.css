@@ -2002,3 +2002,4 @@ h1 .grad-text,h1 .grad-text-dark,h2 .grad-text,h2 .grad-text-dark,.hero h1 .acce
 }
 .ld-tx .ld-role{line-height:1.4}
 @media(max-width:560px){.ld-team>.ld-card:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 6px);justify-self:center}}
+@media(min-width:1101px){.ld-team{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
