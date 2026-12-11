@@ -1897,3 +1897,13 @@ h1 .grad-text,h1 .grad-text-dark,h2 .grad-text,h2 .grad-text-dark,.hero h1 .acce
   .pm-tabs label small{display:none}
   .pm-tabs label em{font-size:.52rem;padding:2px 6px;top:-8px;right:50%;transform:translateX(50%)}
 }
+
+/* ===== Leaders: two per row on phones ===== */
+@media(max-width:560px){
+  .leaders{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .leader{border-radius:18px}
+  .leader .info{left:12px;right:12px;bottom:12px}
+  .leader .info b{font-size:.95rem}
+  .leader .info span{font-size:.64rem;padding:.15rem .5rem;margin-top:5px}
+  .leader .bio{display:none}
+}

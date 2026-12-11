@@ -122,22 +122,24 @@ Imekamilika:
 - Premium: page header mpya (logo watermark, ph-bar), Conferences featured + countdown, empty states (dot pattern), Add to calendar kwenye mkutano, fomu nyeupe, Join yenye rail ya muhtasari, ada kama "njia ya malipo" 01→02→03 (`core/_fees.html`, Home + Membership), status timeline, gallery hover, portal tiles
 - Kasi: context ya site (SiteSettings + mkutano ujao) ina cache ya 30s (inafutwa ikihifadhiwa), badges za admin mara moja kwa request, picha za static ni WebP, picha mpya za admin zinapunguzwa zenyewe (`core/images.py`, max 1920px / 900px picha za mtu), prefetch ya kurasa kwa speculation rules
 - Vitufe: `static/js/busy.js` (website + admin) huonyesha spinner na kuzuia kubonyeza mara 2
+- Viongozi 8 (Patron, President, VP, Deputy Gen. Secretary, Treasurer, Asst. Treasurer, Publicity Sec., Deputy Publicity Sec.) wameingizwa kwa migration `core/0007_leaders` pamoja na picha zilizokatwa 3:4 (`core/leader_photos/`); simu = kadi 2 kwa safu
+- Mkutano wa 5: theme, workshop topics, ada ya early (members 180,000 / non-members 220,000) na akaunti ya NMB (inawasha tab ya bank kwenye checkout), kutoka bango rasmi (`core/0008`)
 - Tests 42 zinapita (zikiwemo 7 za ClickPesa kwa majibu ya kuigwa)
 
 Inaendelea:
 - Premium redesign: kurasa zote zimepandishwa kwenye branch; inasubiri mteja aone na aseme "sukuma"
-- Kujaza kupitia admin: viongozi (majina/picha), simu, namba ya Lipa/bank
+- Kujaza kupitia admin: simu, namba ya Lipa (bank ya NMB tayari)
 
 ## 🐛 Bugs zinazojulikana
 - ClickPesa haijajaribiwa dhidi ya sandbox halisi (container ya dev haifikii api za ClickPesa); jaribio la kwanza ni kwenye Render.
 - AzamPay haijajaribiwa dhidi ya akaunti halisi.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
-1. TANPA kujaza kwenye admin: simu, namba ya Lipa/bank, majina na picha za viongozi, ada/usajili wa mkutano wa 5
-2. About/historia, objectives na viongozi (picha na vyeo)
+1. Mkutano wa 5: jedwali kamili la ada (makundi 6, early/late kuanzia 1 May 2027) + bango la kupakua (inahitaji fields mpya, inasubiri idhini)
+2. TANPA kujaza kwenye admin: simu, namba ya Lipa; kufungua usajili wa mkutano
 3. ClickPesa: TANPA kufungua akaunti → keys za sandbox kwenye Render env (`CLICKPESA_ENABLED=true`, `CLICKPESA_LIVE=false`) + webhook URL → kujaribu → KYC → `CLICKPESA_LIVE=true`
 4. Email (SMTP) kwa password reset na risiti
 5. Domain `tanpa.co.tz` kwenye Render, kisha `SITE_URL=https://tanpa.co.tz`; Render plan Starter ikienda live
 6. Hiari: sahihi ya Katibu/Mwenyekiti kwenye kadi; Mr/Ms/Dr kwenye jina la kadi (kusubiri uamuzi)
 
-_Ilisasishwa mwisho: 2026-12-07_
+_Ilisasishwa mwisho: 2026-12-11_
