@@ -28,7 +28,13 @@ def home(request):
 
 
 def about(request):
-    return render(request, "core/about.html", {"leaders": Leader.objects.filter(is_active=True)})
+    leaders = list(Leader.objects.filter(is_active=True))
+    return render(request, "core/about.html", {
+        "leaders": leaders,
+        "patrons": [l for l in leaders if l.tier == 1],
+        "executives": [l for l in leaders if l.tier == 2],
+        "committee": [l for l in leaders if l.tier == 3],
+    })
 
 
 def membership(request):

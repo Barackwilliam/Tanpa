@@ -166,6 +166,16 @@ class Leader(models.Model):
     def __str__(self):
         return f"{self.name} — {self.position}"
 
+    TOP_POSITIONS = {"president", "vice president", "vice-president", "deputy president", "chairperson", "vice chairperson"}
+
+    @property
+    def tier(self):
+        """1 = patron, 2 = president / vice president, 3 = rest of the committee (from the position name)."""
+        p = " ".join(self.position.lower().split())
+        if "patron" in p:
+            return 1
+        return 2 if p in self.TOP_POSITIONS else 3
+
 
 class Post(models.Model):
     title = models.CharField(max_length=200)

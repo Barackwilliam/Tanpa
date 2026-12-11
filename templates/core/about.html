@@ -106,7 +106,40 @@
 <section class="section mist" id="leadership">
   <div class="wrap">
     <div class="head center" data-reveal><span class="kicker">Leadership</span><h2>National executive committee</h2></div>
-    {% if leaders %}<div class="leaders">{% for l in leaders %}{% include "core/_leader.html" %}{% endfor %}</div>
+    {% if leaders %}
+    <div class="ld">
+      {% for l in patrons %}
+      <article class="ld-patron" data-reveal>
+        <div class="ld-patron-ph">{% if l.photo %}<img src="{{ l.photo.url }}" alt="{{ l.name }}" loading="lazy">{% else %}<span>{{ l.name|slice:":1" }}</span>{% endif %}</div>
+        <div class="ld-patron-tx">
+          <span class="ld-role">{{ l.position }}</span>
+          <h3>{{ l.name }}</h3>
+          {% if l.bio %}<p>{{ l.bio }}</p>{% else %}<p>Patron of the Tanzania Association of Non Physician Anaesthetists.</p>{% endif %}
+          <img class="ld-mark" src="{% static 'img/tanpa-logo-256.webp' %}" alt="" width="64" height="64">
+        </div>
+      </article>
+      {% endfor %}
+      {% if executives %}
+      {% if patrons %}<div class="ld-link" aria-hidden="true"></div>{% endif %}
+      <div class="ld-label" data-reveal><span>Executive leadership</span></div>
+      <div class="ld-exec">{% for l in executives %}
+        <article class="ld-card big" data-reveal style="--d:{{ forloop.counter0 }}00ms">
+          <div class="ld-ph">{% if l.photo %}<img src="{{ l.photo.url }}" alt="{{ l.name }}" loading="lazy">{% else %}<span>{{ l.name|slice:":1" }}</span>{% endif %}</div>
+          <div class="ld-tx"><span class="ld-role">{{ l.position }}</span><h3>{{ l.name }}</h3></div>
+        </article>{% endfor %}
+      </div>
+      {% endif %}
+      {% if committee %}
+      {% if patrons or executives %}<div class="ld-link" aria-hidden="true"></div>{% endif %}
+      <div class="ld-label" data-reveal><span>Executive committee</span></div>
+      <div class="ld-team">{% for l in committee %}
+        <article class="ld-card" data-reveal style="--d:{{ forloop.counter0 }}0ms">
+          <div class="ld-ph">{% if l.photo %}<img src="{{ l.photo.url }}" alt="{{ l.name }}" loading="lazy">{% else %}<span>{{ l.name|slice:":1" }}</span>{% endif %}</div>
+          <div class="ld-tx"><span class="ld-role">{{ l.position }}</span><h3>{{ l.name }}</h3></div>
+        </article>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
     {% else %}<div class="coming" data-reveal>{% include "partials/icon.html" with name="users" %}<b style="color:var(--ink)">Leadership profiles coming soon</b></div>{% endif %}
   </div>
 </section>
