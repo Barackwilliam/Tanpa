@@ -92,6 +92,7 @@ Majina tu. Orodha kamili na maelezo: `.env.example` na `render.yaml`.
 - Design: mandhari ya "vital signs" kwa rangi za logo; ECG inatumika tu pale yenye maana (Home hero, Verify, ID card, 404, admin), sio kila sehemu; kila sehemu ya kijani giza ina rangi moja (hakuna gradient/glow); gridi ya nyuma imefifishwa; logo watermarks zinabaki.
 - Maneno: taarifa fupi zenye maana, si "story"; mteja huidhinisha maneno kabla hayajaandikwa.
 - Django 5.2 + Python 3.13 kwa sababu django-unfold 0.111 inazihitaji.
+- Ada za mkutano: bango rasmi ndilo chanzo (video ya mwaliko ina ada tofauti za members/non-members, mteja amechagua za bango).
 - Malipo ya simu: ClickPesa ndiyo gateway kuu (AzamPay inatumika tu ClickPesa ikiwa imezimwa). Webhook haiaminiwi peke yake: kila mara tunauliza API ya ClickPesa (`sync()`), na kiasi lazima kilingane, vinginevyo inaenda kwa treasurer. Kila jaribio lina orderReference yake `<reference>X<n>`.
 
 ## 📐 Conventions
@@ -123,8 +124,9 @@ Imekamilika:
 - Kasi: context ya site (SiteSettings + mkutano ujao) ina cache ya 30s (inafutwa ikihifadhiwa), badges za admin mara moja kwa request, picha za static ni WebP, picha mpya za admin zinapunguzwa zenyewe (`core/images.py`, max 1920px / 900px picha za mtu), prefetch ya kurasa kwa speculation rules
 - Vitufe: `static/js/busy.js` (website + admin) huonyesha spinner na kuzuia kubonyeza mara 2
 - Viongozi 8 (Patron, President, VP, Deputy Gen. Secretary, Treasurer, Asst. Treasurer, Publicity Sec., Deputy Publicity Sec.) wameingizwa kwa migration `core/0007_leaders` pamoja na picha zilizokatwa 3:4 (`core/leader_photos/`); simu = kadi 2 kwa safu
-- Mkutano wa 5: theme, workshop topics, ada ya early (members 180,000 / non-members 220,000) na akaunti ya NMB (inawasha tab ya bank kwenye checkout), kutoka bango rasmi (`core/0008`)
-- Tests 42 zinapita (zikiwemo 7 za ClickPesa kwa majibu ya kuigwa)
+- Mkutano wa 5: theme, workshop topics na akaunti ya NMB (inawasha tab ya bank kwenye checkout), kutoka bango rasmi (`core/0008`)
+- Mikutano: jedwali la ada (`EventFee`: makundi, early/late, TZS/USD, members_only) linalobadilika lenyewe baada ya `Event.early_until`; usajili unamwacha mtu achague kundi (USD haiwezi kulipwa online); `Event.poster` + `Event.promo_video` (video ya mwaliko ndani ya fremu ya simu, `#invite`; kitufe "Watch the invitation" kwenye Home). Mkutano wa 5 umejazwa ada 6 za bango + video (`events/0003`, faili `events/promo/`)
+- Tests 45 zinapita (zikiwemo 7 za ClickPesa na 3 za jedwali la ada)
 
 Inaendelea:
 - Premium redesign: kurasa zote zimepandishwa kwenye branch; inasubiri mteja aone na aseme "sukuma"
@@ -135,8 +137,8 @@ Inaendelea:
 - AzamPay haijajaribiwa dhidi ya akaunti halisi.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
-1. Mkutano wa 5: jedwali kamili la ada (makundi 6, early/late kuanzia 1 May 2027) + bango la kupakua (inahitaji fields mpya, inasubiri idhini)
-2. TANPA kujaza kwenye admin: simu, namba ya Lipa; kufungua usajili wa mkutano
+1. Kupakia bango la mkutano wa 5 kwenye admin (Events → Poster & video); kufungua usajili wa mkutano
+2. TANPA kujaza kwenye admin: simu, namba ya Lipa
 3. ClickPesa: TANPA kufungua akaunti → keys za sandbox kwenye Render env (`CLICKPESA_ENABLED=true`, `CLICKPESA_LIVE=false`) + webhook URL → kujaribu → KYC → `CLICKPESA_LIVE=true`
 4. Email (SMTP) kwa password reset na risiti
 5. Domain `tanpa.co.tz` kwenye Render, kisha `SITE_URL=https://tanpa.co.tz`; Render plan Starter ikienda live

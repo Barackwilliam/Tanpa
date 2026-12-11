@@ -126,6 +126,7 @@
           {% if ev == next_event %}
           <div class="countdown" data-countdown="{{ ev.start_date|date:'c' }}T08:00:00+03:00"><div><b>0</b><span>Days</span></div><div><b>00</b><span>Hours</span></div><div><b>00</b><span>Minutes</span></div><div><b>00</b><span>Seconds</span></div></div>
           <a class="btn btn-yellow btn-block" href="{{ ev.get_absolute_url }}">{% if ev.can_register %}Register &amp; pay{% else %}View event details{% endif %}</a>
+          {% if ev.promo_video %}<a class="btn btn-ghost-light btn-block ev-watch" href="{{ ev.get_absolute_url }}#invite">{% include "partials/icon.html" with name="play" size=16 %} Watch the invitation</a>{% endif %}
           {% else %}
           <p style="margin:0 0 1rem;color:#cfe3d6">Photos and highlights from the conference and AGM.</p>
           <a class="btn btn-yellow btn-block" href="{% url 'core:gallery' %}">View event gallery</a>

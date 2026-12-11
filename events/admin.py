@@ -2,7 +2,7 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
 
-from .models import Event, EventRegistration
+from .models import Event, EventFee, EventRegistration
 
 
 class RegistrationInline(TabularInline):
@@ -15,17 +15,26 @@ class RegistrationInline(TabularInline):
     tab = True
 
 
+class FeeInline(TabularInline):
+    model = EventFee
+    extra = 0
+    fields = ["category", "early_fee", "late_fee", "currency", "members_only", "order"]
+    tab = True
+    verbose_name_plural = "Fee table"
+
+
 @admin.register(Event)
 class EventAdmin(ModelAdmin):
     list_display = ["title", "kind", "start_date", "city", "registration", "published"]
     list_filter = ["kind", "is_published", "registration_open"]
     search_fields = ["title", "theme", "venue", "city"]
     prepopulated_fields = {"slug": ["title"]}
-    inlines = [RegistrationInline]
+    inlines = [FeeInline, RegistrationInline]
     fieldsets = [
         ("Event", {"fields": ["title", "slug", "kind", "theme", "summary", "description", "programme", "banner"]}),
+        ("Poster & video", {"fields": ["poster", "promo_video"]}),
         ("When & where", {"fields": ["start_date", "end_date", "venue", "city"]}),
-        ("Registration", {"fields": ["member_fee", "non_member_fee", "members_only", "registration_open",
+        ("Registration", {"fields": ["early_until", "member_fee", "non_member_fee", "members_only", "registration_open",
                                      "registration_deadline", "capacity", "cpd_points", "is_published"]}),
     ]
 

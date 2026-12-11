@@ -514,3 +514,49 @@ class ClickPesaTests(TestCase):
         with self.assertRaises(clickpesa.ClickPesaError):
             clickpesa.normalize_msisdn("12345")
         self.assertEqual(clickpesa.normalize_msisdn("+255 712 345 678"), "255712345678")
+
+
+class EventFeeTableTests(TestCase):
+    def setUp(self):
+        from events.models import EventFee
+        self.year = timezone.localdate().year
+        FeeSchedule.objects.update_or_create(year=self.year, defaults={"entry_fee": 20000, "annual_fee": 50000})
+        today = timezone.localdate()
+        self.event = Event.objects.create(
+            title="Big Conference", venue="Hall", city="Dar", start_date=today + timedelta(days=40),
+            end_date=today + timedelta(days=42), registration_open=True, early_until=today + timedelta(days=10),
+        )
+        EventFee.objects.create(event=self.event, category="TANPA Members", early_fee=180000, late_fee=200000, members_only=True, order=1)
+        EventFee.objects.create(event=self.event, category="Anaesthesia Students", early_fee=100000, late_fee=150000, order=2)
+        EventFee.objects.create(event=self.event, category="International Delegates", early_fee=250, currency="USD", order=3)
+
+    def register(self, user, fee):
+        self.client.force_login(user)
+        return self.client.post(reverse("events:register", args=[self.event.slug]),
+                                {"fee_choice": str(fee.pk), "full_name": "Asha", "phone": "0758420006"})
+
+    def test_page_shows_table_and_registration_is_open(self):
+        self.assertTrue(self.event.can_register)
+        r = self.client.get(self.event.get_absolute_url())
+        self.assertContains(r, "Registration fees")
+        self.assertContains(r, "USD 250")
+        self.assertContains(r, "From TZS")
+
+    def test_non_member_cannot_take_member_rate_and_gets_early_price(self):
+        m = make_member("nm@example.com")
+        member_fee, student_fee = self.event.fees.all()[:2]
+        r = self.register(m.user, member_fee)
+        self.assertEqual(r.status_code, 200)  # invalid choice
+        self.assertFalse(EventRegistration.objects.exists())
+        self.register(m.user, student_fee)
+        reg = EventRegistration.objects.get()
+        self.assertEqual((reg.amount, reg.fee_category), (100000, "Anaesthesia Students"))
+        self.assertEqual(reg.payments.get().amount, 100000)
+
+    def test_active_member_late_price(self):
+        m = make_member("am@example.com")
+        Payment.objects.create(user=m.user, purpose="entry", year=self.year, amount=20000).mark_paid()
+        self.event.early_until = timezone.localdate() - timedelta(days=1)
+        self.event.save()
+        self.register(m.user, self.event.fees.first())
+        self.assertEqual(EventRegistration.objects.get().amount, 200000)

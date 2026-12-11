@@ -1,3 +1,4 @@
+from datetime import timedelta
 from django.contrib import messages
 from django.db import IntegrityError, transaction
 from django.http import HttpResponse
@@ -30,7 +31,11 @@ def event_detail(request, slug):
     if request.user.is_authenticated:
         registration = EventRegistration.objects.filter(event=event, user=request.user).first()
         fee = event.fee_for(request.user)
-    return render(request, "events/detail.html", {"event": event, "registration": registration, "fee": fee})
+    fees = list(event.fees.all())
+    fee_from = min((f.current_amount for f in fees if f.currency == "TZS" and f.current_amount is not None), default=None)
+    late_from = event.early_until + timedelta(days=1) if event.early_until else None
+    return render(request, "events/detail.html", {"event": event, "registration": registration, "fee": fee,
+                                                  "fees": fees, "fee_from": fee_from, "late_from": late_from})
 
 
 @member_required
@@ -48,9 +53,16 @@ def register(request, slug):
         return redirect("members:dashboard")
 
     initial = {"full_name": member.display_name, "phone": member.phone, "institution": member.workplace}
-    form = EventRegistrationForm(request.POST or None, instance=existing, initial=initial)
-    fee = event.fee_for(request.user)
+    options = event.fee_options(request.user) if event.has_fee_table else None
+    if options == []:
+        messages.error(request, "Online registration isn't available for your category. Please contact the secretariat.")
+        return redirect("events:detail", slug=slug)
+    form = EventRegistrationForm(request.POST or None, instance=existing, initial=initial, fee_options=options)
+    fee = event.fee_for(request.user) if options is None else None
     if request.method == "POST" and form.is_valid():
+        chosen = form.chosen_fee
+        if chosen is not None:
+            fee = chosen.current_amount
         try:
             with transaction.atomic():
                 reg = form.save(commit=False)
@@ -59,6 +71,7 @@ def register(request, slug):
                     EventRegistration.Category.MEMBER if member.is_active_member else EventRegistration.Category.NON_MEMBER
                 )
                 reg.amount = fee
+                reg.fee_category = chosen.category if chosen else ""
                 reg.status = EventRegistration.Status.PENDING
                 reg.save()
         except IntegrityError:
@@ -72,7 +85,8 @@ def register(request, slug):
             amount=fee, phone=reg.phone, year=event.start_date.year,
         )
         return redirect("payments:checkout", reference=payment.reference)
-    return render(request, "events/register.html", {"event": event, "form": form, "fee": fee, "member": member})
+    return render(request, "events/register.html", {"event": event, "form": form, "fee": fee, "member": member,
+                                                    "fee_options": options})
 
 
 @member_required

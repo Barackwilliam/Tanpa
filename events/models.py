@@ -25,6 +25,15 @@ class Event(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     banner = models.ImageField(upload_to="events/", blank=True)
+    poster = models.ImageField(upload_to="events/posters/", blank=True, help_text="Official poster / flyer (shown on the event page, downloadable)")
+    promo_video = models.FileField(
+        "Promo video", upload_to="events/video/", blank=True,
+        help_text="Short MP4 invitation video (keep it under ~10 MB so it loads fast on phones)",
+    )
+    early_until = models.DateField(
+        "Early registration until", null=True, blank=True,
+        help_text="Last day of early fees. From the next day the late fees in the fee table apply.",
+    )
 
     member_fee = models.PositiveIntegerField(
         "Fee for active members (TZS)", null=True, blank=True, help_text="Leave empty until the fee is decided. 0 = free."
@@ -76,6 +85,8 @@ class Event(models.Model):
             return False
         if self.registration_deadline and today > self.registration_deadline:
             return False
+        if self.has_fee_table:
+            return not self.is_full
         if self.member_fee is None or (not self.members_only and self.non_member_fee is None):
             return False
         return not self.is_full
@@ -94,7 +105,22 @@ class Event(models.Model):
 
     @property
     def fees_announced(self):
-        return self.member_fee is not None
+        return self.member_fee is not None or self.has_fee_table
+
+    @property
+    def has_fee_table(self):
+        return self.fees.exists()
+
+    @property
+    def is_early(self):
+        return self.early_until is None or timezone.localdate() <= self.early_until
+
+    def fee_options(self, user):
+        """Fee rows this user may register under online (TZS only; member rows need active membership)."""
+        member = getattr(user, "member", None)
+        active = member is not None and member.is_active_member
+        return [f for f in self.fees.all() if f.currency == EventFee.Currency.TZS
+                and (active or not f.members_only) and f.current_amount is not None]
 
     @property
     def programme_list(self):
@@ -105,6 +131,33 @@ class Event(models.Model):
         if member is not None and member.is_active_member:
             return self.member_fee or 0
         return self.non_member_fee or 0
+
+
+class EventFee(models.Model):
+    class Currency(models.TextChoices):
+        TZS = "TZS", "TZS"
+        USD = "USD", "USD"
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="fees")
+    category = models.CharField(max_length=80, help_text="e.g. TANPA Members, Anaesthesia Students")
+    early_fee = models.PositiveIntegerField()
+    late_fee = models.PositiveIntegerField(null=True, blank=True, help_text="Empty = no late rate for this category")
+    currency = models.CharField(max_length=3, choices=Currency.choices, default=Currency.TZS)
+    members_only = models.BooleanField(default=False, help_text="Only active TANPA members can pick this rate")
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "pk"]
+        verbose_name = "registration fee"
+
+    def __str__(self):
+        return f"{self.category}: {self.currency} {self.early_fee}"
+
+    @property
+    def current_amount(self):
+        if self.event.is_early:
+            return self.early_fee
+        return self.late_fee  # None: closed for late registration
 
 
 class EventRegistration(models.Model):
@@ -120,6 +173,7 @@ class EventRegistration(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="registrations")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="event_registrations")
     category = models.CharField(max_length=20, choices=Category.choices)
+    fee_category = models.CharField("Fee category", max_length=80, blank=True)
     full_name = models.CharField(max_length=200)
     phone = models.CharField(max_length=20)
     institution = models.CharField(max_length=200, blank=True)

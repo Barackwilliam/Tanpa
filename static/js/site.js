@@ -321,3 +321,16 @@
   input.addEventListener("input", guess);
   guess();
 })();
+
+// Event registration: show the amount of the chosen fee category
+(function () {
+  var form = document.querySelector('[data-fee-form]'), out = document.querySelector('[data-fee-out]');
+  if (!form || !out) return;
+  function show() {
+    var r = form.querySelector('input[name="fee_choice"]:checked');
+    if (!r) return;
+    var m = (r.parentNode.textContent || '').match(/TZS\s*([\d,]+)/);
+    if (m) out.innerHTML = '<small>TZS</small>' + m[1];
+  }
+  form.addEventListener('change', show); show();
+})();

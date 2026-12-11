@@ -24,7 +24,22 @@
       {% if event.summary %}<p class="lede" data-reveal>{{ event.summary }}</p>{% endif %}
       {% if event.description %}<div class="prose" data-reveal>{{ event.description|linebreaks }}</div>{% endif %}
       {% if event.programme_list %}<div class="card" style="margin-top:28px" data-reveal><h3>Programme</h3><ul class="timeline">{% for item in event.programme_list %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
-      {% if not event.summary and not event.description and not event.programme_list %}<div class="coming" style="text-align:left;padding:30px">{% include "partials/icon.html" with name="book" %}<b style="color:var(--ink)">Full programme coming soon</b><p class="muted" style="margin:.4rem 0 0">Details will be published by the secretariat.</p></div>{% endif %}
+      {% if fees %}
+      <div class="ev-fees" id="fees" data-reveal>
+        <div class="ev-fees-head"><h3>Registration fees</h3>{% if event.early_until %}<span class="ev-now">{% if event.is_early %}Early rates until {{ event.early_until|date:"j M Y" }}{% else %}Late rates now apply{% endif %}</span>{% endif %}</div>
+        <div class="ev-table-wrap"><table class="ev-table">
+          <thead><tr><th>Category</th><th class="{% if event.is_early %}on{% endif %}">Early</th><th class="{% if not event.is_early %}on{% endif %}">Late{% if late_from %}<small>{{ late_from|date:"j" }}–{{ event.end_date|date:"j M" }}</small>{% endif %}</th></tr></thead>
+          <tbody>{% for f in fees %}<tr><td>{{ f.category }}</td><td class="{% if event.is_early %}on{% endif %}">{{ f.currency }} {{ f.early_fee|intcomma }}</td><td class="{% if not event.is_early %}on{% endif %}">{% if f.late_fee %}{{ f.currency }} {{ f.late_fee|intcomma }}{% else %}–{% endif %}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </div>
+      {% endif %}
+      {% if event.promo_video or event.poster %}
+      <div class="ev-media{% if event.promo_video and event.poster %} two{% endif %}" id="invite" data-reveal>
+        {% if event.promo_video %}<figure class="ev-video"><div class="ev-phone"><video src="{{ event.promo_video.url }}#t=0.5" controls playsinline preload="metadata"></video></div><figcaption>Watch the invitation</figcaption></figure>{% endif %}
+        {% if event.poster %}<figure class="ev-poster"><a href="{{ event.poster.url }}" target="_blank" rel="noopener"><img src="{{ event.poster.url }}" alt="{{ event.title }} poster" loading="lazy"></a><figcaption><a class="btn btn-outline btn-sm" href="{{ event.poster.url }}" target="_blank" rel="noopener" data-no-busy>{% include "partials/icon.html" with name="download" size=16 %} Download poster</a></figcaption></figure>{% endif %}
+      </div>
+      {% endif %}
+      {% if not event.summary and not event.description and not event.programme_list and not fees %}<div class="coming" style="text-align:left;padding:30px">{% include "partials/icon.html" with name="book" %}<b style="color:var(--ink)">Full programme coming soon</b><p class="muted" style="margin:.4rem 0 0">Details will be published by the secretariat.</p></div>{% endif %}
     </div>
     <aside class="summary">
       <div class="top">
@@ -39,7 +54,7 @@
           <a class="btn btn-yellow btn-block" style="margin-top:18px" href="{% url 'events:pay' event.slug %}">Complete payment</a>
         {% else %}
           <span class="kicker light" style="margin:0">Registration fee</span>
-          <div class="amount">{% if not event.fees_announced %}<span style="font-size:1.6rem">To be announced</span>{% elif fee %}<small>TZS</small>{{ fee|intcomma }}{% else %}Free{% endif %}</div>
+          <div class="amount">{% if fee_from %}<small>From TZS</small>{{ fee_from|intcomma }}{% elif not event.fees_announced %}<span style="font-size:1.6rem">To be announced</span>{% elif fee %}<small>TZS</small>{{ fee|intcomma }}{% else %}Free{% endif %}</div>
           {% if event.is_upcoming %}<div class="countdown" data-countdown="{{ event.start_date|date:'c' }}T08:00:00+03:00" style="margin-top:18px"><div><b>0</b><span>Days</span></div><div><b>00</b><span>Hrs</span></div><div><b>00</b><span>Min</span></div><div><b>00</b><span>Sec</span></div></div>{% endif %}
           {% if event.can_register %}
             {% if user.is_authenticated %}<a class="btn btn-yellow btn-block" href="{% url 'events:register' event.slug %}">Register now {% include "partials/icon.html" with name="arrow" size=18 %}</a>
@@ -50,7 +65,13 @@
           {% else %}<p style="margin:0">This event has ended. <a style="color:var(--y)" href="{% url 'core:gallery' %}">See the photos →</a></p>{% endif %}
         {% endif %}
       </div>
-      {% if event.fees_announced %}
+      {% if fees %}
+      <dl>
+        {% for f in fees|slice:":2" %}<dt>{{ f.category }}</dt><dd>{% if f.current_amount %}{{ f.currency }} {{ f.current_amount|intcomma }}{% else %}–{% endif %}</dd>{% endfor %}
+        <dt>All categories</dt><dd><a style="color:var(--y)" href="#fees">See fee table</a></dd>
+        {% if event.capacity %}<dt>Seats</dt><dd>{{ event.capacity }}</dd>{% endif %}
+      </dl>
+      {% elif event.fees_announced %}
       <dl>
         <dt>Active members</dt><dd>{% if event.member_fee %}TZS {{ event.member_fee|intcomma }}{% else %}Free{% endif %}</dd>
         {% if not event.members_only and event.non_member_fee is not None %}<dt>Non-members</dt><dd>{% if event.non_member_fee %}TZS {{ event.non_member_fee|intcomma }}{% else %}Free{% endif %}</dd>{% endif %}

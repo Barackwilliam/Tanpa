@@ -1907,3 +1907,45 @@ h1 .grad-text,h1 .grad-text-dark,h2 .grad-text,h2 .grad-text-dark,.hero h1 .acce
   .leader .info span{font-size:.64rem;padding:.15rem .5rem;margin-top:5px}
   .leader .bio{display:none}
 }
+
+/* ===== Event page: fee table, invitation video, poster ===== */
+.ev-fees{margin-top:30px;border:1px solid var(--line);border-radius:22px;background:#fff;overflow:hidden}
+.ev-fees-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:20px 22px 14px}
+.ev-fees-head h3{margin:0;font-size:1.3rem}
+.ev-now{font:700 .72rem/1 var(--f-body);background:var(--y);color:var(--g-950);padding:6px 10px;border-radius:99px}
+.ev-table-wrap{overflow-x:auto}
+.ev-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.ev-table th{text-align:left;padding:11px 22px;background:var(--g-950);color:#cfe3d6;font:700 .7rem/1.2 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.ev-table th small{display:block;font-size:.62rem;letter-spacing:.04em;opacity:.75;margin-top:3px;text-transform:none}
+.ev-table th.on{color:var(--y)}
+.ev-table td{padding:12px 22px;border-top:1px solid var(--line);white-space:nowrap}
+.ev-table td:first-child{font-weight:600;white-space:normal}
+.ev-table td.on{font-weight:800;color:var(--g-700);background:rgba(10,143,60,.05)}
+.ev-table tr:nth-child(even) td:first-child{background:var(--mist)}
+.ev-media{display:grid;gap:22px;margin-top:30px;justify-items:center}
+.ev-media.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.ev-media figure{margin:0;text-align:center;width:100%}
+.ev-media figcaption{margin-top:12px;font-weight:700;color:var(--muted);font-size:.88rem}
+.ev-phone{width:min(100%,280px);margin:0 auto;aspect-ratio:9/16;border-radius:32px;background:var(--g-950);padding:9px;box-shadow:0 30px 50px -30px rgba(3,42,19,.6)}
+.ev-phone video{width:100%;height:100%;border-radius:24px;background:#000;display:block;object-fit:cover}
+.ev-poster img{width:min(100%,320px);border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 40px -26px rgba(3,42,19,.5);display:block;margin:0 auto}
+.btn-ghost-light{--fg:#fff;border-color:rgba(255,255,255,.3);margin-top:10px}
+.btn-ghost-light:hover{background:rgba(255,255,255,.08)}
+@media(max-width:560px){
+  .ev-fees{border-radius:18px;margin-top:22px}
+  .ev-fees-head{padding:16px 16px 12px}
+  .ev-table{font-size:.82rem}
+  .ev-table th,.ev-table td{padding:10px 12px}
+  .ev-media.two{grid-template-columns:minmax(0,1fr)}
+}
+.reg-form [id^="id_fee_choice"]>div{margin:0 0 8px}
+.reg-form [id^="id_fee_choice"] label{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;font-weight:600;background:#fff}
+.reg-form [id^="id_fee_choice"] label:has(input:checked){border-color:var(--g-600);box-shadow:0 0 0 3px rgba(10,143,60,.12)}
+.reg-form [id^="id_fee_choice"] input{accent-color:var(--g-600);width:18px;height:18px}
+@media(max-width:560px){
+  .ev-table{font-size:.76rem}
+  .ev-table th,.ev-table td{padding:10px 8px}
+  .ev-table th:first-child,.ev-table td:first-child{padding-left:14px}
+  .ev-table th{font-size:.6rem;letter-spacing:.06em}
+  .ev-phone{width:230px}
+}
